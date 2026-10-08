@@ -1,0 +1,1238 @@
+/* ==========================================================================
+   VAYRO — phone / portrait layout.
+   Loaded only when (max-width: 900px), (max-aspect-ratio: 11/10); overrides css/styles.css.
+
+   --m is ONE phone design px. The hero is composed on a 390 x 720 design grid:
+     - width : min(100vw / 390, ...)  -> the composition is a centred column of 390 m
+     - height: 100svh / 720           -> a short viewport shrinks the whole composition
+   Any height beyond 720 m ("extra", --mE) is poured into the colour panel (it grows
+   taller) and into the gap above it, so the visual block stays centred between the
+   title and the buttons and never leaves a hole. Tablets (portrait) get the same
+   composition scaled up and centred.
+
+   Everything inside the pinned stage is positioned from the top (nav, title) or from
+   the bottom (buttons, paragraph); the panel + shoe slot + preview sit in between.
+   js/hero.js only needs .hero__slot (where the active shoe sits) and .hero__thumb
+   (preview of the next shoe) to be real boxes; it moves the shoes with transforms.
+   ========================================================================== */
+
+:root {
+  --m: min(calc(100vw / 390), calc(100vh / 720));
+  /* below the hero: a width-driven column (capped for tablets) */
+  --mv: calc(min(100vw, 600px) / 390);
+  /* safety net: anything still written in design px (--d) lands on the phone grid */
+  --d: calc(var(--m) * .2708);
+}
+@supports (height: 100svh) {
+  :root { --m: min(calc(100vw / 390), calc(100svh / 720)); }
+}
+:root { --mH: 100vh; }
+@supports (height: 100svh) { :root { --mH: 100svh; } }
+
+/* classic desktop scrollbars would make 100vw wider than the layout: the narrow layout has none */
+html { scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
+html::-webkit-scrollbar { display: none; }
+
+/* ==========================================================================
+   HERO
+   ========================================================================== */
+.hero {
+  --run: 0;                                   /* scroll length of the pin, in screen heights x 100 */
+  height: calc(100vh + var(--run) * 1vh);
+}
+.hero--static { height: 100vh; }
+.hero__sticky { height: 100vh; }
+@supports (height: 100svh) {
+  .hero { height: calc(100svh + var(--run) * 1svh); }
+  .hero--static { height: 100svh; }
+  .hero__sticky { height: 100svh; }
+}
+
+.hero__line { top: calc(58 * var(--m)); }       /* hairline under the nav (full width) */
+
+.stage {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+
+  /* ---- geometry helpers (design px of the 390 column; % = stage width / height) ---- */
+  --mx0: calc((100% - 390 * var(--m)) / 2);                 /* left edge of the column  */
+  --mE:  calc(100% - 720 * var(--m));                       /* extra height (>= 0)       */
+  --mPT: calc(240 * var(--m) + .08 * var(--mE));            /* panel top  (y from top)   */
+  --mBH: max(44px, calc(44 * var(--m)));                    /* button height (>= 44 px tap target) */
+  --mPB: calc(100% - 132 * var(--m) - var(--mBH));          /* panel bottom (y from top): 20 m above the buttons */
+  --mSY: calc((var(--mPT) + var(--mPB) - 94 * var(--m) + .24 * var(--mE)) / 2 - 95.35 * var(--m));  /* shoe slot top: centred above the circle, sinking a little on tall panels */
+
+  /* ---- the "next colourway" circle: in the lower part of the panel, below the main sneaker ----
+     --cD disc (88 m on a screen without spare height, up to 124 m on tall ones), --cw sneaker ink width = 1.78 disc
+     (157..221 m; the old preview was 112 m), the sneaker's right edge sits 8 m inside the panel, the disc's bottom 12 m
+     above the panel's bottom edge. --mEp = the spare height in px (the percentage --mE only works in vertical props). */
+  --mEp: calc(var(--mH) - 720 * var(--m));
+  --cD: min(calc(124 * var(--m)), calc(88 * var(--m) + .38 * var(--mEp)));
+  --cw: calc(var(--cD) * 1.78);
+  --cx: calc(var(--mx0) + 342 * var(--m) - var(--cw) / 2);
+  --cb: calc(var(--mPB) - 12 * var(--m));
+}
+
+/* ---- panels: one tall rounded card; the small top panel is dropped on phones ---- */
+.panel--1 { display: none; }
+.panel--2 {
+  left: calc(var(--mx0) + 100 * var(--m));
+  width: calc(250 * var(--m));
+  top: var(--mPT);
+  height: calc(var(--mPB) - var(--mPT));
+  border-radius: calc(46 * var(--m));
+}
+
+/* ---- shoe slot, preview, shoes ---- */
+.hero__slot,
+.hero__shoe {
+  left: calc(var(--mx0) + 19.5 * var(--m));
+  top: var(--mSY);
+  width: calc(351 * var(--m));                  /* 90 % of the column, aspect 1.84 : 1 */
+  height: calc(190.7 * var(--m));
+}
+/* the circle (.hero__next, .hero__disc, .hero__peek, .hero__chip, .hero__thumb marker) is laid out by the variables above
+   and the shared rules in styles.css; only the tap target is topped up here */
+.hero__next::after {                             /* keep the hit area >= 44 px on very small screens */
+  width: max(100%, var(--cw), 44px);
+  height: max(100%, var(--sh), 44px);
+}
+
+/* ---- navigation: logo left, search pill right, text links dropped ---- */
+.nav-over { display: none !important; }         /* colour-adapting nav clone is a desktop device */
+.nav {
+  left: 0;
+  width: 100%;
+  height: calc(58 * var(--m));
+}
+.nav__links { display: none; }
+.nav__logo {
+  left: calc(var(--mx0) + 20 * var(--m));
+  top: calc(17 * var(--m));
+  width: calc(104 * var(--m));
+  height: calc(24.14 * var(--m));
+}
+.nav__logo::after {                              /* tap target >= 44 px without changing the look */
+  content: "";
+  position: absolute;
+  left: -10px; right: -10px;
+  top: 50%; height: 44px; margin-top: -22px;
+}
+.nav__search {
+  left: calc(var(--mx0) + 228 * var(--m));
+  top: calc(9 * var(--m));
+  width: calc(142 * var(--m));
+  height: calc(40 * var(--m));
+}
+.nav__search input {
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: max(44px, calc(100% + 10px));          /* >= 44 px tall hit area */
+  transform: translateY(-50%);
+  padding: 0 calc(38 * var(--m)) 0 calc(16 * var(--m));
+  font-size: 16px;                               /* < 16px makes iOS Safari zoom on focus */
+  line-height: normal;
+  border-radius: 999px;
+}
+.nav__icon {
+  left: auto;
+  right: calc(15 * var(--m));
+  top: calc(50% - 7.7 * var(--m));
+  width: calc(17 * var(--m));
+  height: calc(15.4 * var(--m));
+  pointer-events: none;
+}
+
+/* ---- hero copy ---- */
+.hero__eyebrow {
+  left: calc(var(--mx0) + 20 * var(--m));
+  top: calc(71 * var(--m));
+  font-size: calc(12 * var(--m));
+}
+.hero__title {
+  left: calc(var(--mx0) + 19.2 * var(--m));
+  top: calc(91 * var(--m));
+  font-size: calc(66.4 * var(--m));              /* "DIFFERENT." = 5.31 em -> 353 m wide (20 m margins) */
+  line-height: .968;
+}
+
+.hero__actions {
+  left: calc(var(--mx0) + 20 * var(--m));
+  top: calc(100% - 112 * var(--m) - var(--mBH));  /* bottom edge 16 m above the paragraph */
+  gap: calc(10 * var(--m));
+}
+.btn {
+  height: var(--mBH);
+  padding: 0 calc(22 * var(--m));
+  font-size: calc(15 * var(--m));
+}
+.btn--cart { padding: 0 calc(6.5 * var(--m)) 0 calc(20 * var(--m)); }
+.btn__disc {
+  width: calc(31 * var(--m));
+  height: calc(31 * var(--m));
+  margin-left: calc(10 * var(--m));
+}
+.btn__disc svg { width: calc(12 * var(--m)); height: calc(12 * var(--m)); }
+
+.hero__desc {
+  left: calc(var(--mx0) + 20 * var(--m));
+  top: calc(100% - 96 * var(--m));
+  width: calc(350 * var(--m));
+  font-size: calc(13 * var(--m));
+  line-height: 1.45;
+  color: rgba(0, 0, 0, .6);
+  text-wrap: pretty;
+}
+.hero__desc span { display: inline; white-space: normal; }
+
+/* no sticky hover on touch: the filled state is only for real pointers */
+@media (hover: none) {
+  .btn:hover { background: transparent; color: #000; }
+  .btn--cart:hover .btn__disc { background: rgba(255, 255, 255, .65); }
+  .nav__links a:hover { color: var(--nav-ink); }
+  .card__link:hover .card__img { transform: none; }
+}
+.btn:active { background: #000; color: #fff; }
+.btn--cart:active .btn__disc { background: #fff; }
+
+/* ==========================================================================
+   BIG BACKGROUND TYPOGRAPHY — bleeds off both edges, scales with the width
+   (word = 5.06 em wide; 20.79 vw -> 105.2 vw, same -2.6 % / +2.6 % bleed as on desktop)
+   ========================================================================== */
+.bought {
+  --mf: 20.79vw;
+  height: calc(var(--mf) * 1.054);
+  margin-top: calc(10 * var(--mv));
+}
+.bought__word {
+  left: -2.6vw;
+  top: calc((.9035 - var(--ia)) * 1em);
+  font-size: var(--mf);
+}
+
+/* ==========================================================================
+   NEW ARRIVALS — 2 x 4 grid
+   ========================================================================== */
+.arrivals {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  padding: calc(34 * var(--mv)) calc(20 * var(--mv)) 0;
+  scroll-margin-top: 0;
+}
+.arrivals__title {
+  position: static;
+  font-size: calc(24 * var(--mv));
+  margin-bottom: calc(24 * var(--mv));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: calc(10 * var(--mv));
+  row-gap: calc(34 * var(--mv));
+}
+.card,
+.card--r1c1, .card--r1c2, .card--r1c3, .card--r1c4,
+.card--r2c1, .card--r2c2, .card--r2c3, .card--r2c4 {
+  position: static;
+  left: auto; top: auto;
+  width: auto;
+  min-width: 0;
+}
+.card__tile {
+  height: auto;
+  aspect-ratio: 322.6 / 405.2;                   /* the desktop tile, about 4 : 5 */
+}
+.card__img {
+  left: 7.07%;
+  top: 33.4%;
+  width: 85.9%;
+}
+.card__text,
+.card--r1c1 .card__text,
+.card--r2c1 .card__text {
+  position: static;
+  width: auto;
+  margin-top: calc(13 * var(--mv));
+  font-size: calc(13 * var(--mv));
+  line-height: 1.3;
+}
+.card__price,
+.card--r1c1 .card__price,
+.card--r2c1 .card__price { margin-top: .38em; }
+
+/* ==========================================================================
+   FINAL HEADING
+   ========================================================================== */
+.next {
+  width: 100%;
+  max-width: none;                               /* full width: the carousel's side sneakers are cut by the screen edges, */
+  height: auto;                                  /* the heading and the text stay in the 600 px column (tablets)          */
+  padding: calc(64 * var(--mv)) 0 0;
+  overflow: hidden;
+}
+.next__title {
+  position: static;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 calc(20 * var(--mv));
+  font-size: calc(30 * var(--mv));
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   V-01 SHOWCASE on phones — a product screen: the sneaker over its disc, standing on a thin arc with a
+   two-way handle (previous / next), the neighbouring colourways peeking in from the screen edges; then the
+   name, the price, a row of thumbnails (the selected one filled with its colour) and one wide button.
+   Swiping the sneaker sideways turns the carousel (js/showcase.js).
+   ========================================================================== */
+.show {
+  --u: var(--mv);
+  --s-w: calc(332 * var(--u));
+  --s-cy: calc(146 * var(--u));
+  --s-nx: calc(236 * var(--u));
+  --s-ny: calc(8 * var(--u));
+  --s-ns: .5;
+  --s-fx: calc(440 * var(--u));
+  --s-fs: .4;
+  --s-disc: calc(236 * var(--u));
+  --s-nf: calc(64 * var(--u));
+  position: relative;
+  left: auto;
+  top: auto;
+  width: auto;
+  height: auto;
+  margin-top: calc(18 * var(--u));
+}
+.show__stage { position: relative; height: calc(296 * var(--u)); }
+.show__track { height: 100%; }
+
+.show__orbit {
+  display: block;
+  position: absolute;
+  left: calc(50% - 150 * var(--u));
+  top: calc(246 * var(--u));
+  width: calc(300 * var(--u));
+  height: calc(40 * var(--u));
+  overflow: visible;
+  fill: none;
+  stroke: rgba(0, 0, 0, .4);
+  stroke-width: 1px;
+  z-index: 2;
+}
+.show__orbit path { vector-effect: non-scaling-stroke; }
+
+/* the two arrows become one handle on the arc: [ < | > ] */
+.show__arrow {
+  top: calc(255 * var(--u));
+  width: calc(32 * var(--u));
+  height: calc(30 * var(--u));
+  border: 0;
+  background: #111;
+  color: #fff;
+}
+.show__arrow--prev { left: calc(50% - 32 * var(--u)); border-radius: 999px 0 0 999px; }
+.show__arrow--next { left: 50%; border-radius: 0 999px 999px 0; }
+.show__arrow svg { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
+.show__arrow::after {                            /* tap target >= 44 px */
+  content: "";
+  position: absolute;
+  top: 50%; height: 48px; margin-top: -24px;
+  width: max(100%, 44px);
+}
+.show__arrow--prev::after { right: 0; }
+.show__arrow--next::after { left: 0; }
+.show__arrow:active { background: #000; }
+
+.show__info {
+  position: static;
+  max-width: 600px;
+  margin: calc(18 * var(--u)) auto 0;
+  align-items: stretch;
+  pointer-events: auto;
+}
+.show__meta { margin-top: calc(14 * var(--u)); font-size: max(13px, calc(13 * var(--u))); text-align: center; }
+
+/* thumbnails instead of dots */
+.show__dots {
+  order: 2;
+  margin-top: calc(22 * var(--u));
+  padding: 2px calc(20 * var(--u));
+  justify-content: flex-start;
+  gap: calc(8 * var(--u));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.show__dots::-webkit-scrollbar { display: none; }
+.show__dot {
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: #fdfdfd;
+  scroll-snap-align: center;
+  transition: background-color .3s ease;
+}
+.show__dot::before, .show__dot::after { content: none; }
+.show__dot[aria-pressed="true"] { background: var(--c); }
+.show__thumb { display: block; width: 86%; height: auto; max-width: none; pointer-events: none; }
+
+.show__buy { order: 3; flex-direction: column; gap: calc(10 * var(--u)); margin: calc(22 * var(--u)) calc(20 * var(--u)) 0; }
+.show__add, .show__now {
+  width: 100%;
+  min-width: 0;
+  height: max(48px, calc(48 * var(--u)));
+  padding: 0;
+  font-size: calc(15 * var(--u));
+}
+
+
+/* ==========================================================================
+   SHARED KIT for the sections below the showcase (phones)
+   ========================================================================== */
+/* VAYRO — shared kit for the sections below the showcase, phones / portrait (same media query as css/mobile.css).
+   Unit: --mv = min(100vw, 600px) / 390 (defined in css/mobile.css). */
+.sec {
+  width: 100%;
+  max-width: 600px;
+  padding: calc(72 * var(--mv)) calc(20 * var(--mv)) 0;
+}
+.sec__title { margin: 0 0 calc(28 * var(--mv)); font-size: calc(30 * var(--mv)); line-height: 1.2; white-space: normal; }
+.sec__lead { font-size: calc(40 * var(--mv)); line-height: 1; }
+.sec__text { max-width: none; font-size: max(13px, calc(15 * var(--mv))); }   /* floors: >= 13 px on phones under 390 px (no change at 390+) */
+.sec__label { font-size: calc(11 * var(--mv)); }
+.sec__name { font-size: max(13px, calc(13 * var(--mv))); line-height: 1.3; }
+.giant { font-size: 20.79vw; }
+
+
+/* ==========================================================================
+   INTERACTIONS (js/site.js) on phones: the menu, tabs, search
+   ========================================================================== */
+/* ==========================================================================
+   VAYRO — interactions, phone / portrait part. Loaded with the same media query as css/mobile.css, after it;
+   overrides css/ix.css. Units: --m (the hero's 390 x 720 grid) for the nav and the menu, --mv below the hero.
+   ========================================================================== */
+
+/* ---- nav: logo · search pill (narrower: 142 -> 126 m, moved left) · menu button ---- */
+.nav__search {
+  left: calc(var(--mx0) + 196 * var(--m));
+  width: calc(126 * var(--m));
+}
+.nav__burger,
+.mnav__close {
+  position: absolute;
+  left: calc(var(--mx0) + 330 * var(--m));
+  top: calc(9 * var(--m));
+  width: calc(40 * var(--m));
+  height: calc(40 * var(--m));
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--pill-ink);
+  border-radius: 50%;
+  background: transparent;
+  color: #000;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color .2s, color .2s;
+}
+.nav__burger::after,
+.mnav__close::after {                            /* tap target >= 44 px without changing the look */
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+.nav__burger svg,
+.mnav__close svg {
+  display: block;
+  width: calc(18 * var(--m));
+  height: calc(10 * var(--m));
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3px;
+  stroke-linecap: round;
+}
+.mnav__close svg { width: calc(13 * var(--m)); height: calc(13 * var(--m)); }
+.nav__burger path,
+.mnav__close path { vector-effect: non-scaling-stroke; }
+.nav__burger:active,
+.mnav__close:active { background: #000; color: #fff; }
+
+/* ---- the menu: a full-screen sheet in the page colour, composed on the hero's 390 m column ---- */
+html.is-menu, html.is-menu body { overflow: hidden; }      /* the page behind does not scroll */
+.mnav {
+  --mx0: calc((100vw - 390 * var(--m)) / 2);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  z-index: 100;
+  background: var(--page);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s ease, visibility 0s linear .25s;
+}
+.mnav.is-open { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+.mnav__bar {                                     /* the nav's own bar: logo, hairline, the button in the same place */
+  position: relative;
+  flex: none;
+  height: calc(58 * var(--m) + 1px);
+  border-bottom: 1px solid var(--hair);
+}
+.mnav__logo {
+  position: absolute;
+  left: calc(var(--mx0) + 20 * var(--m));
+  top: calc(17 * var(--m));
+  width: calc(104 * var(--m));
+  height: calc(24.14 * var(--m));
+  color: #000;
+}
+.mnav__logo svg { display: block; width: 100%; height: 100%; }
+.mnav__logo::after { content: ""; position: absolute; left: -10px; right: -10px; top: 50%; height: 44px; margin-top: -22px; }
+
+.mnav__links {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: calc(10 * var(--m)) calc(var(--mx0) + 20 * var(--m)) 0;
+}
+.mnav__links a {
+  display: flex;
+  align-items: center;
+  min-height: max(44px, calc(74 * var(--m)));
+  border-bottom: 1px solid rgba(0, 0, 0, .16);
+  font: 800 calc(46 * var(--m)) / 1 "Inter Tight", "Inter", system-ui, sans-serif;
+  letter-spacing: -.022em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #000;
+  opacity: 0;
+  transform: translate3d(0, calc(14 * var(--m)), 0);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.mnav__links a:active { color: rgba(0, 0, 0, .53); }
+.mnav.is-open .mnav__links a {
+  opacity: 1;
+  transform: none;
+  transition: opacity .35s ease calc(60ms + var(--i, 0) * 35ms), transform .6s cubic-bezier(.25, 1, .5, 1) calc(60ms + var(--i, 0) * 35ms);
+}
+.mnav__foot {
+  flex: none;
+  margin: auto 0 0;
+  padding: calc(22 * var(--m)) calc(var(--mx0) + 20 * var(--m)) max(calc(22 * var(--m)), env(safe-area-inset-bottom, 0px));
+  font-size: calc(12 * var(--m));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, .6);
+}
+
+/* ---- the grid heading as tabs: taller tap targets, no layout change ---- */
+.arrivals__tab { position: relative; }
+.arrivals__tab::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; margin-top: -22px; }
+
+/* ---- SALE on phones: the four cards on sale simply reflow into the 2-column grid ---- */
+.arrivals.is-sale { height: auto; }
+.arrivals.is-sale .card:not([data-sale]) { display: none; }
+
+/* ---- the search status line: in the gap between the heading and the grid (no layout change) ---- */
+.arrivals__note {
+  left: calc(20 * var(--mv));
+  right: auto;
+  top: calc(65.5 * var(--mv));
+  font-size: calc(12 * var(--mv));
+  line-height: 1.2;
+}
+.arrivals__clear::after { content: ""; position: absolute; left: -8px; right: -8px; top: 50%; height: 44px; margin-top: -22px; }
+.arrivals__clear { position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mnav, .mnav__links a, .mnav.is-open .mnav__links a { transition-duration: .01s; transition-delay: 0s; transform: none; }
+}
+
+/* VAYRO — #tech "Inside V-01", phones / portrait (linked with the same media query as css/mobile.css; unit --mv,
+   content column = 350 mv). The sneaker on its panel with numbered chips, then the numbered list, then the specs 2 x 2. */
+.tech__stage { height: auto; }
+.tech__fig { position: relative; height: calc(326 * var(--mv)); }
+.tech__panel {
+  left: calc(50% - 118 * var(--mv));
+  width: calc(236 * var(--mv));
+  border-radius: calc(46 * var(--mv));             /* the hero panel's phone radius */
+}
+.tech__shoe {
+  left: 0;
+  top: calc(70 * var(--mv));
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1546 / 840;
+}
+.tech__lead { display: none; }
+
+/* markers become numbered chips (same numbers as the list below) */
+.tech__dot {
+  width: calc(22 * var(--mv));
+  height: calc(22 * var(--mv));
+  margin: calc(-11 * var(--mv)) 0 0 calc(-11 * var(--mv));
+  background: rgba(255, 255, 255, .88);
+}
+.tech__dot::before { content: none; }
+.tech__dot b,
+.tech__num {
+  display: block;
+  font: 500 calc(11.5 * var(--mv)) / 1 "Inter", system-ui, sans-serif;
+  color: #000;
+}
+
+.tech__list { margin-top: calc(28 * var(--mv)); border-bottom: 1px solid rgba(0, 0, 0, .45); }
+.tech__item,
+.tech__item--1, .tech__item--2, .tech__item--3, .tech__item--4 {
+  position: static;
+  left: auto; top: auto;
+  width: auto;
+  display: grid;
+  grid-template-columns: calc(22 * var(--mv)) minmax(0, 1fr);
+  column-gap: calc(14 * var(--mv));
+  padding: calc(16 * var(--mv)) 0 calc(18 * var(--mv));
+  border-top: 1px solid rgba(0, 0, 0, .45);
+}
+.tech__num {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: calc(22 * var(--mv));
+  height: calc(22 * var(--mv));
+  border: 1px solid rgba(0, 0, 0, .85);
+  border-radius: 50%;
+}
+.tech__item .sec__name { align-self: center; min-height: calc(22 * var(--mv)); display: flex; align-items: center; }
+.tech__text {
+  grid-column: 2;
+  margin-top: calc(6 * var(--mv));
+  font-size: max(13px, calc(14 * var(--mv)));
+  line-height: 1.45;
+}
+
+.tech__specs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: calc(44 * var(--mv));
+}
+.tech__spec { padding: calc(16 * var(--mv)) 0 calc(18 * var(--mv)) calc(16 * var(--mv)); }
+.tech__spec:nth-child(odd) { padding-left: 0; border-left: 0; }
+.tech__spec:nth-child(n + 3) { border-top: 1px solid rgba(0, 0, 0, .45); }
+.tech__val { margin-top: calc(12 * var(--mv)); font-size: calc(34 * var(--mv)); }
+.tech__note { margin-top: calc(8 * var(--mv)); font-size: max(13px, calc(13 * var(--mv))); line-height: 1.4; }
+
+.tech__more { margin-top: calc(28 * var(--mv)); }
+.tech__more .btn {                                 /* css/mobile.css sizes .btn with the hero's variables: restate them here */
+  height: max(44px, calc(44 * var(--mv)));
+  padding: 0 calc(22 * var(--mv));
+  font-size: calc(15 * var(--mv));
+}
+
+/* VAYRO — "WORE IT IN" band and #about, phones / portrait (--mv). */
+.wore { --mf: 20.79vw; height: calc(var(--mf) * 1.054); margin-top: calc(64 * var(--mv)); }
+.wore__word { left: -1.5vw; top: calc((.9035 - var(--ia)) * 1em); font-size: var(--mf); }
+
+.about { padding-top: calc(48 * var(--mv)); }
+.about__grid { grid-template-columns: minmax(0, 1fr); row-gap: calc(28 * var(--mv)); }
+.about__lead span { white-space: normal; }
+.about__copy { row-gap: calc(14 * var(--mv)); padding-bottom: 0; }
+.about__copy .btn { margin-top: calc(10 * var(--mv)); height: max(44px, calc(44 * var(--mv))); padding: 0 calc(22 * var(--mv)); font-size: calc(15 * var(--mv)); }
+.about__line { margin-top: calc(48 * var(--mv)); }
+.about__rule { display: none; }
+.about__row { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: calc(22 * var(--mv)); }
+.about__item { row-gap: calc(8 * var(--mv)); padding-bottom: calc(10 * var(--mv)); border-bottom: 1px solid rgba(0, 0, 0, .45); }
+.about__item img { width: 96%; }
+
+/* VAYRO — "Good to know" (#faq) and the closing call (#join), phones / portrait.
+   Linked with media="(max-width: 900px), (max-aspect-ratio: 11/10)", after css/mobile.css and kit-mobile.css.
+   Unit: --mv = min(100vw, 600px) / 390. */
+
+/* ---------- #faq: one column ---------- */
+.faq__cols { display: block; }
+.faq__intro { max-width: none; padding-top: 0; }
+.faq__contact { margin-top: calc(26 * var(--mv)); }
+.faq__mail { margin-top: calc(6 * var(--mv)); font-size: calc(23 * var(--mv)); }
+.faq__list { margin-top: calc(34 * var(--mv)); }
+.faq__btn { gap: calc(16 * var(--mv)); min-height: 44px; padding: calc(17 * var(--mv)) 0; }
+.faq .faq__q-text { font-size: max(13px, calc(14 * var(--mv))); }
+.faq__sign { width: calc(34 * var(--mv)); height: calc(34 * var(--mv)); }
+.faq__sign svg { width: calc(12 * var(--mv)); height: calc(12 * var(--mv)); }
+.faq .faq__a { padding: 0 calc(8 * var(--mv)) calc(24 * var(--mv)) 0; }
+.faq__btn:active .faq__sign { background: #000; color: #fff; }
+
+/* ---------- #join: the panel fills the column; the sneaker sits on its top edge, half above it ---------- */
+.join__panel {
+  width: auto;
+  margin-top: calc(84 * var(--mv));
+  padding: calc(112 * var(--mv)) calc(24 * var(--mv)) calc(46 * var(--mv));
+  border-radius: calc(46 * var(--mv));
+}
+.join__copy { width: auto; }
+.join .join__text { max-width: none; margin-top: calc(16 * var(--mv)); }
+.join__shoe {
+  left: 50%;
+  top: calc(-84 * var(--mv));
+  width: calc(318 * var(--mv));
+  margin: 0 0 0 calc(-159 * var(--mv));
+}
+
+.join__slot { margin-top: calc(24 * var(--mv)); }
+.join__row { flex-direction: column; gap: calc(10 * var(--mv)); }
+.join__input {
+  width: 100%;
+  height: max(48px, calc(48 * var(--mv)));
+  padding: 0 calc(20 * var(--mv));
+  font-size: max(16px, calc(15 * var(--mv)));    /* < 16px makes iOS Safari zoom on focus */
+}
+.join__panel .btn.join__btn {
+  justify-content: center;
+  width: 100%;
+  height: max(48px, calc(48 * var(--mv)));
+  padding: 0;
+  font-size: calc(15 * var(--mv));
+}
+.join__panel .btn.join__btn:active { background: #fff; border-color: #fff; color: #000; }
+.join__msg { left: calc(20 * var(--mv)); margin-top: calc(10 * var(--mv)); font-size: calc(13 * var(--mv)); line-height: 1.45; }
+.join__note { margin: calc(14 * var(--mv)) 0 0 calc(20 * var(--mv)); font-size: max(13px, calc(13 * var(--mv))); line-height: 1.45; }
+.join__slot.has-error + .join__note { transform: translateY(calc(24 * var(--mv))); }
+
+/* the confirmation fills the cell of the stacked form: tick above, text below, centred in the same height */
+.join__done { flex-direction: column; align-items: flex-start; justify-content: center; gap: calc(10 * var(--mv)); }
+.join__tick { width: calc(40 * var(--mv)); height: calc(40 * var(--mv)); }
+.join__tick svg { width: calc(15 * var(--mv)); height: calc(15 * var(--mv)); }
+.join__done-title { font-size: calc(15 * var(--mv)); }
+.join__done-mail { font-size: calc(13 * var(--mv)); line-height: 1.45; }
+.join__done-text { max-width: 100%; }
+
+/* VAYRO — footer, phones / portrait (--mv). */
+.foot { margin-top: calc(72 * var(--mv)); }
+.foot__in { width: 100%; max-width: 600px; padding: 0 calc(20 * var(--mv)); }
+.foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(20 * var(--mv)); row-gap: calc(34 * var(--mv)); padding: calc(34 * var(--mv)) 0 calc(40 * var(--mv)); }
+.foot__brand { grid-column: 1 / -1; }
+.foot__logo { width: calc(104 * var(--mv)); height: calc(24.14 * var(--mv)); }
+.foot__blurb { margin-top: calc(14 * var(--mv)); font-size: max(13px, calc(15 * var(--mv))); }
+.foot__col ul { row-gap: 0; margin-top: calc(8 * var(--mv)); }
+.foot__col a { position: relative; display: block; padding: calc(9 * var(--mv)) 0; font-size: max(13px, calc(15 * var(--mv))); }
+.foot__col a::after, .foot__top::after, .foot__logo::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; margin-top: -22px; }   /* >= 44 px tap targets, no visual change */
+.foot__top, .foot__logo { position: relative; }
+.foot__bar { flex-wrap: wrap; gap: calc(6 * var(--mv)) calc(20 * var(--mv)); padding-top: calc(16 * var(--mv)); font-size: calc(12 * var(--mv)); }
+.foot__top { padding: calc(6 * var(--mv)) 0; }
+.foot__word { height: calc(28 * var(--mv) + 14.9vw); }
+.foot__word .giant { left: -2.26vw; top: calc(28 * var(--mv) - 7.99vw); font-size: 33.1vw; }
+
+
+/* ==========================================================================
+   PRODUCT PANEL of the carousel on phones (js/site.js, "product"): stacked under the thumbnails, before the wide
+   button (flex order of .show__info: name, price line, thumbnails 2, details 3, button 4). Unit --u = --mv.
+   ========================================================================== */
+.show__details { order: 3; display: block; width: auto; margin: calc(22 * var(--u)) 0 0; padding: 0; border-top: 0; }
+.show__buy { order: 4; }
+.show__desc { max-width: none; padding: 0 calc(20 * var(--u)); font-size: max(13px, calc(15 * var(--u))); line-height: 1.45; }
+.show__sizes { display: block; margin-top: calc(18 * var(--u)); }
+.show__size-label { display: block; padding: 0 calc(20 * var(--u)); font-size: calc(11 * var(--u)); }
+.show__size-row {                                  /* one row; scrolls sideways when the pills do not fit */
+  flex-wrap: nowrap;
+  gap: calc(6 * var(--u));
+  margin-top: calc(10 * var(--u));
+  padding: 2px calc(20 * var(--u));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding: 0 calc(20 * var(--u));
+  scrollbar-width: none;
+}
+.show__size-row::-webkit-scrollbar { display: none; }
+.show__size {                                      /* 44 px tap targets */
+  flex: none;
+  min-width: max(44px, calc(44 * var(--u)));
+  height: max(44px, calc(44 * var(--u)));
+  padding: 0 calc(12 * var(--u));
+  font-size: max(13px, calc(14 * var(--u)));
+}
+.show__size:active { background: #000; border-color: #000; color: #fff; }
+.show__links { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 calc(22 * var(--u)); margin-top: calc(10 * var(--u)); padding: 0 calc(20 * var(--u)); }
+.show__link { min-height: 44px; font-size: max(13px, calc(14 * var(--u))); }
+.show__ship { margin-top: 0; padding: 0 calc(20 * var(--u)); font-size: max(13px, calc(13 * var(--u))); line-height: 1.45; }
+
+/* ==========================================================================
+   THE CART on phones (js/cart.js; desktop: the block of the same name in css/styles.css).
+   · nav: logo · search pill (moved 48 m to the left) · bag button · menu button, all 40 m circles with >= 44 px
+     targets. The bag button keeps its icon; with pairs in the bag a black count badge sits on its top-right edge.
+     Once the nav has scrolled away the same icon button floats at the top right (.bagfab, where the menu button was).
+   · cards: the "+ BAG" pill is always visible.
+   · the mini-cart: a bottom sheet over the page (the safe area respected), the same content as on desktop; a swipe
+     down closes it (touch-action: none: the page behind does not scroll under the finger).
+   · the sheet: full screen. One scrolling column: the lines, the order summary, saved for later, you may also like;
+     the total and CHECKOUT stick to the bottom. Tablets: the 600 px column, centred (--px). Unit --mv.
+   · 44 px targets everywhere; 16 px text in the fields (iOS does not zoom).
+   ========================================================================== */
+.nav__search { left: calc(var(--mx0) + 148 * var(--m)); right: auto; }   /* was 196 m: room for the bag button */
+.nav__bag {
+  left: calc(var(--mx0) + 282 * var(--m));
+  right: auto;
+  top: calc(9 * var(--m));
+}
+.nav__bag, .bagfab {
+  width: calc(40 * var(--m));
+  height: calc(40 * var(--m));
+  gap: 0;
+  border-radius: 50%;
+  letter-spacing: 0;
+}
+.nav__bag::after, .bagfab::after {                                    /* tap target >= 44 px without changing the look */
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+.nav__bag-t { display: none; }
+.nav__bag-ic { display: block; width: calc(16 * var(--m)); height: calc(17 * var(--m)); }
+.nav__bag-n {                                                         /* the badge: a black disc ringed in the page colour */
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--page);
+  font-size: 11px;
+  pointer-events: none;
+}
+.nav__bag:active, .bagfab:active { background: #000; border-color: #000; color: #fff; }
+
+.card { position: relative; }                                         /* the "+ BAG" pill is placed from the card's corner */
+.card__add {
+  right: calc(8 * var(--mv));
+  top: calc(8 * var(--mv));
+  height: max(30px, calc(30 * var(--mv)));
+  padding: 0 calc(12 * var(--mv));
+  font-size: max(11px, calc(11 * var(--mv)));
+  opacity: 1;
+}
+.card__add::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+.card__add:active { background: #000; color: #fff; }
+
+/* the primary pill on touch: no sticky hover; a press inverts it */
+@media (hover: none) { .btn.btn--solid:hover { background: #000; border-color: #000; color: #fff; } }
+.btn.btn--solid:active { background: #fff; border-color: rgba(0, 0, 0, .85); color: #000; }
+
+/* 44 px targets and phone sizes for the shared pieces */
+.pick, .qty { height: 44px; }
+.pick__s { padding: 0 calc(30 * var(--mv)) 0 calc(14 * var(--mv)); font-size: 16px; }
+.qty__b { width: 44px; }
+.qty__n { font-size: calc(15 * var(--mv)); }
+.qty__b:not([disabled]):active, .saved__move:active, .tile__add:active, .mini__close:active, .bag__close:active { background: #000; color: #fff; }
+.lnk { position: relative; font-size: max(13px, calc(13 * var(--mv))); }
+.lnk::after, .mini__close::after, .bag__close::after, .promo__x::after, .bag__undo-b::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+.saved__move, .tile__add { height: 44px; font-size: max(11px, calc(12 * var(--mv))); }
+.ship__t { font-size: calc(13 * var(--mv)); }
+
+/* the mini-cart: a bottom sheet */
+.mini {
+  --bd: var(--mv);
+  --mpx: max(calc(20 * var(--mv)), calc((100vw - 600px) / 2));
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: calc(18 * var(--mv)) var(--mpx) max(calc(16 * var(--mv)), env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-top: 1px solid var(--hair);
+  transform: translate3d(0, 100%, 0);
+  touch-action: none;                                                 /* a swipe here closes the sheet (js), it does not scroll the page */
+  overscroll-behavior: contain;
+}
+.mini.is-open { transform: none; }
+.mini__close { right: var(--mpx); top: calc(18 * var(--mv)); width: calc(40 * var(--mv)); height: calc(40 * var(--mv)); }
+.mini__head { min-height: calc(40 * var(--mv)); padding-right: calc(48 * var(--mv)); }
+.mini__item { grid-template-columns: calc(96 * var(--mv)) minmax(0, 1fr); }
+.mini .btn { height: max(48px, calc(48 * var(--mv))); font-size: calc(15 * var(--mv)); }
+.mini .btn:active { background: #000; color: #fff; }
+.mini .btn.btn--solid:active { background: #fff; color: #000; }
+.mini.is-compact { width: 100%; padding: calc(14 * var(--mv)) var(--mpx) max(calc(14 * var(--mv)), env(safe-area-inset-bottom, 0px)); grid-template-columns: minmax(0, 1fr) auto; }
+.mini.is-compact .mini__close { grid-column: 2; grid-row: 1; }             /* phones: the pair on its own row, CHECKOUT full width under it */
+.mini.is-compact .mini__item { grid-column: 1 / -1; }
+.mini.is-compact .mini__act { grid-column: 1 / -1; grid-row: 3; margin-top: calc(12 * var(--mv)); }
+.mini.is-compact .mini__go { width: 100%; }
+
+/* the sheet: full screen, one column */
+.bag {
+  --bd: var(--mv);
+  --mx0: calc((100vw - 390 * var(--m)) / 2);
+  --px: max(calc(20 * var(--mv)), calc((100vw - 600px) / 2));
+  width: 100%;
+  border-left: 0;
+}
+.bag__head { height: calc(58 * var(--m) + 1px); padding: 0 calc(var(--mx0) + 20 * var(--m)); }
+.bag__title .bag__t { font-size: calc(12 * var(--m)); }
+.bag__count { font-size: calc(12 * var(--m)); }
+.bag__close { width: calc(40 * var(--m)); height: calc(40 * var(--m)); }
+.bag__close svg { width: calc(13 * var(--m)); height: calc(13 * var(--m)); }
+.bag__main { display: flex; flex-direction: column; overflow-x: hidden; scroll-padding-bottom: calc(150 * var(--mv) + env(safe-area-inset-bottom, 0px)); }   /* clear of the sticky foot */
+.bag__main::after, .bag[data-view="list"]:not(.is-co)::after { content: none; }
+.bag__side { display: contents; }                                     /* DOM: lines, summary + foot, saved, also; the foot goes last (order) and sticks */
+.bag__items, .bag__empty { order: 1; }
+.bag__sum { order: 2; }
+.bag__saved { order: 3; }
+.bag__also { order: 4; padding-bottom: calc(32 * var(--mv)); }
+.bag__foot { order: 5; }
+.bag__items, .bag__empty, .bag__sum, .bag__sec { padding-left: var(--px); padding-right: var(--px); }
+.bag__sum { padding-top: calc(28 * var(--mv)); }
+.bag__sec { padding-top: calc(36 * var(--mv)); }
+.bag__h { font-size: calc(12 * var(--mv)); }
+.bag__foot {                                                          /* total + CHECKOUT stick to the bottom of the sheet */
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  padding: calc(14 * var(--mv)) var(--px) max(calc(16 * var(--mv)), env(safe-area-inset-bottom, 0px));
+  background: var(--page);
+}
+.bag__tot { font-size: calc(17 * var(--mv)); }
+.bag .btn { height: max(48px, calc(48 * var(--mv))); padding: 0 calc(22 * var(--mv)); font-size: calc(15 * var(--mv)); }   /* .btn is sized for the hero here */
+.bag .bag__checkout { height: max(48px, calc(48 * var(--mv))); margin-top: calc(12 * var(--mv)); padding: 0; font-size: calc(16 * var(--mv)); }
+.bag__note { margin-top: calc(8 * var(--mv)); font-size: calc(12 * var(--mv)); }
+.bag__keep { display: block; margin: calc(6 * var(--mv)) auto 0; }   /* "Continue shopping": closes the bag, within thumb reach */
+
+.line { grid-template-columns: calc(96 * var(--mv)) minmax(0, 1fr); column-gap: calc(14 * var(--mv)); padding: calc(20 * var(--mv)) 0; }
+.line.is-new::before { left: calc(-1 * var(--px)); right: calc(-1 * var(--px)); }
+.line__name, .line__total { font-size: calc(14 * var(--mv)); }
+.line__desc { font-size: calc(13 * var(--mv)); }
+.line__unit { font-size: calc(13 * var(--mv)); }
+.line__ctl { gap: calc(8 * var(--mv)); margin-top: calc(12 * var(--mv)); }
+.line__acts { gap: calc(4 * var(--mv)) calc(22 * var(--mv)); margin-top: calc(12 * var(--mv)); }
+.line__acts .lnk { padding: calc(6 * var(--mv)) 0; }
+
+.bag__h1 { margin-top: calc(22 * var(--mv)); font-size: calc(28 * var(--mv)); }
+.bag__empty { padding-top: calc(36 * var(--mv)); }
+.bag__big { font-size: calc(34 * var(--mv)); }
+.bag__lead { font-size: calc(15 * var(--mv)); }
+.tiles, .bag__empty .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(20 * var(--mv)) calc(12 * var(--mv)); }
+.tile__name, .tile__price { font-size: calc(13 * var(--mv)); }
+.tile .pick__s { font-size: 16px; padding-left: calc(10 * var(--mv)); }
+.bag__empty .btn { margin-bottom: calc(32 * var(--mv)); }
+
+.saved__item { grid-template-columns: calc(96 * var(--mv)) minmax(0, 1fr); column-gap: calc(14 * var(--mv)); }
+.saved__name { font-size: calc(14 * var(--mv)); }
+.saved__price { font-size: calc(13 * var(--mv)); }
+
+.rows__r { font-size: calc(14 * var(--mv)); }
+.rows__r.is-total { font-size: calc(16 * var(--mv)); }
+.promo__input { height: 44px; font-size: 16px; }
+.bag .promo__go { height: 44px; font-size: calc(14 * var(--mv)); }
+.promo.has-code .promo__chip { height: 36px; font-size: calc(13 * var(--mv)); }
+.promo__x { width: 30px; height: 30px; }
+.promo__msg, .promo__hint, .promo__note { font-size: calc(12.5 * var(--mv)); }
+
+.bag__undo {                                                          /* js sets its bottom above the sticky foot */
+  left: var(--px);
+  right: var(--px);
+  max-width: none;
+  justify-content: space-between;
+}
+.bag__undo-t { font-size: calc(13 * var(--mv)); }
+.bag__undo-b { height: 36px; font-size: calc(12 * var(--mv)); }
+.bag__undo-b:active { background: #fff; color: #000; }
+
+
+/* ==========================================================================
+   MOTION on phones (js/site.js "motion", styles: the MOTION block of css/styles.css): shorter travel on the small
+   grid; the hover rules are desktop-only.
+   ========================================================================== */
+html.js-rv .rv { --rv-y: calc(18 * var(--mv)); --rv-x: calc(56 * var(--mv)); }
+
+
+/* ==========================================================================
+   QUICK VIEW + WISHLIST on phones (js/quickview.js; desktop: the block of the same name at the end of css/styles.css).
+   · cards: heart top-left, VIEW left of "+ BAG", always visible, the "+ BAG" sizes; 44 px targets that do not overlap
+     (the heart's reaches from the tile's edge, VIEW's only grows in height).
+   · the quick view: a full-screen sheet that slides up; the bar (the nav's height, like the bag's head), the sneaker
+     on its disc, the arrows, the details; a bar that sticks to the bottom: BUY NOW on its own row, then ADD TO BAG +
+     heart. Unit --mv (the column below the hero, 600 px at most: tablets get a centred column, --qx = its side margin).
+   ========================================================================== */
+.card__wish,
+.card__view {
+  top: calc(8 * var(--mv));
+  height: max(30px, calc(30 * var(--mv)));
+  opacity: 1;
+}
+.card__wish { left: calc(4 * var(--mv)); top: calc(7 * var(--mv)); width: max(32px, calc(32 * var(--mv))); height: max(32px, calc(32 * var(--mv))); }
+.card__view {
+  right: calc(8 * var(--mv) + var(--qv-addw, 60px) + var(--qv-gap, 4px));
+  padding: 0 calc(8 * var(--mv));
+  font-size: max(11px, calc(11 * var(--mv)));
+}
+.card__wish .qv-heart { width: max(17px, calc(17 * var(--mv))); height: max(16px, calc(16 * var(--mv))); }
+.card__wish::after {
+  content: "";
+  position: absolute;
+  left: calc(-4 * var(--mv) - 4px);                                  /* from 4 px outside the tile: clear of VIEW at 375 px */
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translateY(-50%);
+}
+.card__view::after { content: ""; position: absolute; left: -1px; right: -1px; top: 50%; height: 44px; transform: translateY(-50%); }
+.card__view:active { background: #000; color: #fff; }
+.card__wish:active .qv-heart { transform: scale(.88); }
+
+.qv {
+  --qd: var(--mv);
+  --qm: min(var(--mv), calc(58vh / 330));                             /* the media block: shorter on short screens */
+  --qx: calc((100vw - min(100vw, 600px)) / 2 + 20 * var(--mv));
+  width: auto;
+  height: auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 1;
+  transform: translate3d(0, 100%, 0);
+  transition: transform .55s var(--ease), visibility 0s linear .55s;
+}
+.qv.is-open { transform: none; }
+.qv__head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  order: 0;
+  flex: none;
+  height: calc(58 * var(--m) + 1px);
+  padding: 0 var(--qx);
+  background: var(--page);
+}
+.qv__t { font-size: calc(12 * var(--mv)); }
+.qv__close { position: relative; width: calc(40 * var(--mv)); height: calc(40 * var(--mv)); }
+.qv__close svg { width: calc(13 * var(--mv)); height: calc(13 * var(--mv)); }
+.qv__close::after, .qv__arrow::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+.qv__media {
+  order: 1;
+  flex: none;
+  height: calc(330 * var(--qm));
+  border-right: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.qv__frame { --disc: calc(232 * var(--qm)); --sw: calc(336 * var(--qm)); bottom: calc(66 * var(--qm)); }
+.qv__hint { left: var(--qx); top: calc(16 * var(--qm)); font-size: calc(11 * var(--mv)); }
+.qv__nav { height: calc(66 * var(--qm)); gap: calc(18 * var(--mv)); }
+.qv__arrow { position: relative; width: calc(40 * var(--mv)); height: calc(40 * var(--mv)); }
+.qv__arrow svg { width: calc(14 * var(--mv)); height: calc(14 * var(--mv)); }
+.qv__count { font-size: calc(14 * var(--mv)); }
+.qv__info { order: 2; flex: none; overflow: visible; padding: calc(24 * var(--mv)) var(--qx) 0; }
+.qv__brand { font-size: calc(12 * var(--mv)); }
+.qv__name { margin-top: calc(10 * var(--mv)); font-size: calc(64 * var(--mv)); }
+.qv__price { margin-top: calc(16 * var(--mv)); font-size: calc(17 * var(--mv)); }
+.qv__desc { max-width: none; margin-top: calc(10 * var(--mv)); font-size: calc(15 * var(--mv)); line-height: 1.45; }
+.qv__sizes { margin-top: calc(22 * var(--mv)); padding-top: calc(18 * var(--mv)); }
+.qv__size-label { font-size: calc(11 * var(--mv)); }
+.qv__size-row {                                                       /* one row of 44 px pills; scrolls sideways if it must */
+  gap: calc(6 * var(--mv));
+  margin: calc(10 * var(--mv)) calc(-1 * var(--qx)) 0;
+  padding: 2px var(--qx);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding: 0 var(--qx);
+  scrollbar-width: none;
+}
+.qv__size-row::-webkit-scrollbar { display: none; }
+.qv__size { flex: 1 0 auto; min-width: max(44px, calc(44 * var(--mv))); height: max(44px, calc(44 * var(--mv))); padding: 0 calc(8 * var(--mv)); font-size: calc(14 * var(--mv)); }
+.qv__size:active { background: #000; border-color: #000; color: #fff; }
+.qv__more { order: 3; padding: calc(10 * var(--mv)) var(--qx) calc(26 * var(--mv)); }
+.qv__link { min-height: 44px; font-size: calc(14 * var(--mv)); }
+.qv__act {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  order: 4;
+  flex: none;
+  flex-wrap: wrap;
+  margin-top: auto;
+  gap: calc(10 * var(--mv));
+  padding: calc(12 * var(--mv)) var(--qx) max(calc(12 * var(--mv)), env(safe-area-inset-bottom, 0px));
+  background: var(--page);
+  border-top: 1px solid var(--hair);
+}
+.qv .qv__add, .qv .qv__now { height: max(48px, calc(48 * var(--mv))); padding: 0 calc(16 * var(--mv)); font-size: calc(15 * var(--mv)); }
+.qv .qv__now { flex: 1 0 100%; }                                      /* its own row, first */
+.qv__wish { width: max(48px, calc(48 * var(--mv))); height: max(48px, calc(48 * var(--mv))); }
+.qv__wish .qv-heart { width: calc(17 * var(--mv)); height: calc(16 * var(--mv)); }
+.qv__arrow:active, .qv__close:active, .qv__wish:active { background: #000; color: #fff; }
+
+
+
+/* ==========================================================================
+   CHECKOUT (DEMO) on phones (js/cart.js; desktop: the block of the same name in css/styles.css).
+   The sheet is full screen: one column (the desktop's order summary column is left out: the Review step and the
+   confirmation list everything). --bd is --mv; the head keeps the nav's --m. Fields 48 px tall with 16 px text.
+   ========================================================================== */
+.bag.is-co .co { display: flex; flex-direction: column; }
+.co__col { flex: 1 1 auto; }
+.co__side { display: none; }
+/* no summary column here: the foot shows TOTAL and how it is made up, Review and the confirmation list the money */
+.co__sum { display: flex; }
+.co__note-sum { display: inline; }
+.bag[data-co="review"] .co__items, .bag[data-co="done"] .co__summary > .co__sec:first-child { display: block; }
+.bag[data-co="review"] .co__review > .co__promo { padding-top: calc(18 * var(--bd)); border-top: 1px solid var(--hair); }
+.co__panel, .co__foot > * { max-width: none; }
+.bag.is-co .bag__tco { gap: calc(10 * var(--m)); }
+.bag__title .bag__tco .bag__t { font-size: calc(12 * var(--m)); }
+.co__demo { height: calc(20 * var(--m)); padding: 0 calc(8 * var(--m)) 0 calc(9 * var(--m)); font-size: calc(10 * var(--m)); }
+.co__progress { padding: calc(16 * var(--mv)) var(--px) 0; }
+.co__step { font-size: calc(11 * var(--mv)); letter-spacing: .08em; }
+.co__step-n { margin-right: .5em; }
+.co__track { margin-top: calc(12 * var(--mv)); }
+.co__body { padding: 0 var(--px) calc(28 * var(--mv)); }
+.co__h { margin: calc(24 * var(--mv)) 0 calc(18 * var(--mv)); font-size: calc(28 * var(--mv)); }
+.co__for { font-size: calc(13 * var(--mv)); }
+.co__fields { gap: calc(14 * var(--mv)) calc(10 * var(--mv)); }
+.bag .co__label { margin-bottom: calc(6 * var(--mv)); padding-left: calc(17 * var(--mv)); font-size: calc(11 * var(--mv)); }
+.co__input { height: max(48px, calc(48 * var(--mv))); padding: 0 calc(16 * var(--mv)); font-size: 16px; }
+.co__select { padding-right: calc(42 * var(--mv)); }
+.co__sel svg { right: calc(18 * var(--mv)); }
+.co__err { padding-left: calc(17 * var(--mv)); font-size: calc(13 * var(--mv)); }
+.co__opt { min-height: max(72px, calc(76 * var(--mv))); padding: calc(12 * var(--mv)) calc(24 * var(--mv)) calc(12 * var(--mv)) calc(20 * var(--mv)); column-gap: calc(14 * var(--mv)); }
+.co__opt:active { border-color: #000; }
+.co__opt-name, .co__opt-price { font-size: calc(15 * var(--mv)); }
+.co__opt-note { font-size: calc(13 * var(--mv)); }
+.co__line { grid-template-columns: calc(56 * var(--mv)) minmax(0, 1fr) auto; column-gap: calc(12 * var(--mv)); }
+.co__lname { font-size: calc(13 * var(--mv)); }
+.co__lmeta, .co__was { font-size: calc(12 * var(--mv)); }
+.co__lprice, .co__addr, .co__val { font-size: calc(14 * var(--mv)); }
+.bag .co__sec-t { font-size: calc(11 * var(--mv)); }
+.co__done { padding-top: calc(28 * var(--mv)); }
+.co__h--done { font-size: calc(34 * var(--mv)); }
+.co__ordno-v { font-size: calc(22 * var(--mv)); }
+.bag .co__fine { font-size: calc(15 * var(--mv)); margin-bottom: calc(24 * var(--mv)); }
+.co__foot { padding: calc(14 * var(--mv)) var(--px) max(calc(16 * var(--mv)), env(safe-area-inset-bottom, 0px)); }
+.co__note { font-size: calc(12 * var(--mv)); }
+.bag .co__go { height: max(48px, calc(48 * var(--mv))); margin-top: calc(12 * var(--mv)); padding: 0; font-size: calc(16 * var(--mv)); }
+.co__back { margin: calc(14 * var(--mv)) auto 0; }
+
+
+/* ==========================================================================
+   SIZE GUIDE on phones (#size, branch "sizeperf"; desktop: the block of the same name in css/styles.css). Unit --mv.
+   One column: the line, the helper (a full-width field, 48 px tall, 16 px text so iOS does not zoom), then the table.
+   The table keeps its natural width and scrolls sideways inside its own box, which runs to the right edge of the
+   screen (the cut column says "more this way"); the EU column stays put (sticky) on the page colour.
+   ========================================================================== */
+.size__cols { display: block; }
+.size__intro { max-width: none; }
+.size__tool { margin-top: calc(24 * var(--mv)); }
+.size__label { margin-bottom: calc(10 * var(--mv)); }
+.size__field { width: 100%; }
+.size__input {
+  height: max(48px, calc(48 * var(--mv)));
+  padding: 0 calc(52 * var(--mv)) 0 calc(20 * var(--mv));
+  font-size: max(16px, calc(15 * var(--mv)));
+}
+.size__unit { right: calc(20 * var(--mv)); font-size: max(16px, calc(15 * var(--mv))); }
+.size__how { margin-top: calc(10 * var(--mv)); font-size: calc(13 * var(--mv)); line-height: 1.45; }
+.size__out { margin-top: calc(24 * var(--mv)); }
+.size__eu { margin-top: calc(8 * var(--mv)); font-size: calc(40 * var(--mv)); }
+.size__alt { margin-top: calc(8 * var(--mv)); font-size: calc(13 * var(--mv)); line-height: 1.45; }
+
+.size__scroll {
+  margin: calc(34 * var(--mv)) calc(-20 * var(--mv)) 0 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.size__scroll::-webkit-scrollbar { display: none; }
+.size__table { width: auto; min-width: 100%; table-layout: auto; }
+.size__table th, .size__table td { padding: calc(12 * var(--mv)) calc(22 * var(--mv)) calc(12 * var(--mv)) 0; }
+.size__table thead th { padding: 0 calc(22 * var(--mv)) calc(10 * var(--mv)) 0; width: auto; }
+.size__table thead th:nth-child(n) { width: auto; }
+.size__table th:last-child, .size__table td:last-child { padding-right: calc(20 * var(--mv)); }
+.size__table th:first-child, .size__table td:first-child {   /* the EU column: sticky, on the page colour, a hairline at its right */
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-left: calc(14 * var(--mv));
+  padding-right: calc(14 * var(--mv));
+  background: var(--page);
+  border-right: 1px solid var(--hair, rgba(0, 0, 0, .45));
+}
+.size__table td:nth-child(2), .size__table th:nth-child(2) { padding-left: calc(16 * var(--mv)); }
+.size__table tbody th, .size__table tbody td { font-size: calc(15 * var(--mv)); line-height: calc(20 * var(--mv)); }
+/* the match on phones: the sticky cell keeps its opaque page-colour ground (the scrolled cells pass under it) and
+   draws its end of the black pill itself, so the pill's rounded end stays rounded while the table scrolls */
+.size__table tr.is-hit > :first-child { background: var(--page); border-radius: 0; border-right-color: transparent; }
+.size__table tr.is-hit > :first-child::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; right: 0; bottom: 0;
+  z-index: -1;
+  background: #000;
+  border-radius: 999px 0 0 999px;
+}
+
+
+/* ==========================================================================
+   THE STICKY TOP BAR on phones (js/topbar.js), Nike-style: logo · bag icon (count inside) · menu. 56 px, white.
+   ========================================================================== */
+.topbar__in { height: 56px; padding: 0 6px 0 16px; gap: 0; }
+.topbar__logo { width: 76px; }
+.topbar__links, .topbar__search { display: none; }
+.topbar .bagfab.is-docked { width: 44px; height: 44px; }
+.topbar__menu {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #111;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.topbar__menu svg { width: 22px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5px; stroke-linecap: round; }
+.topbar__menu path { vector-effect: non-scaling-stroke; }
+.topbar__menu:active, .topbar .bagfab.is-docked:active { background: #e5e5e5; color: #111; }
+
+/* ---- cart on phones: small fixes after the final review ---- */
+.qty__b { position: relative; z-index: 1; }                      /* the count overlapped the "−" by 1 px: the button keeps its full 44 px */
+.co__for { line-height: 1.5; }                                    /* buy now: "… RACER in [EU 43]. …" without a 40 px gap where the size select wraps */
+.co__for .pick { margin: 4px .2em; }
