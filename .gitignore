@@ -2,3 +2,4 @@ dist/
 tools/build-cache/
 tools/__pycache__/
 .DS_Store
+shop.db
