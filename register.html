@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create an account — VAYRO</title>
+<link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="reg">
+
+<main class="reg__wrap">
+
+  <!-- left: the picture -->
+  <div class="reg__art" aria-hidden="true">
+    <a class="reg__logo" href="index.html"><img src="assets/logo/vayro-logo.svg" alt="" width="140"></a>
+    <img class="reg__shoe" src="assets/shoes/rose.webp" alt="" width="1546" height="840">
+    <p class="reg__tag">Move different.</p>
+  </div>
+
+  <!-- right: the form -->
+  <section class="reg__box" aria-labelledby="reg-title">
+    <a class="reg__back" href="index.html">← Back to the shop</a>
+    <h1 class="reg__title" id="reg-title">Create an account</h1>
+    <p class="reg__lead">Save your details and see your VAYRO orders in one place.</p>
+
+    <form class="reg__form" id="reg-form" novalidate>
+      <label class="reg__field">
+        <span>Name</span>
+        <input type="text" name="name" autocomplete="name" required>
+      </label>
+      <label class="reg__field">
+        <span>E-mail</span>
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label class="reg__field">
+        <span>Password <small>(6+ characters)</small></span>
+        <input type="password" name="password" autocomplete="new-password" minlength="6" required>
+      </label>
+      <button class="reg__btn" type="submit">CREATE ACCOUNT</button>
+      <p class="reg__msg" id="reg-msg" role="status"></p>
+    </form>
+  </section>
+
+</main>
+
+<script src="js/shop-api.js"></script>
+<script>
+  // register.html: send the form to the backend (POST /api/register) with shopApi.register()
+  var form = document.getElementById('reg-form');
+  var msg = document.getElementById('reg-msg');
+
+  var user = shopApi.currentUser();
+  if (user) { msg.textContent = 'You are signed in as ' + user.email + '.'; }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();                       // do not reload the page
+    var name = form.name.value.trim();
+    var email = form.email.value.trim();
+    var password = form.password.value;
+
+    // check the form in the browser first
+    if (!name || email.indexOf('@') < 1 || password.length < 6) {
+      msg.className = 'reg__msg is-error';
+      msg.textContent = 'Please fill in your name, a real e-mail and a password of 6+ characters.';
+      return;
+    }
+
+    msg.className = 'reg__msg';
+    msg.textContent = 'Sending…';
+    shopApi.register(name, email, password)
+      .then(function (u) {
+        msg.className = 'reg__msg is-ok';
+        msg.textContent = 'Welcome, ' + u.name + '! Your account is saved in the database.';
+        form.reset();
+      })
+      .catch(function (err) {
+        msg.className = 'reg__msg is-error';
+        msg.textContent = err.message;          // for example "This e-mail is already registered."
+      });
+  });
+</script>
+</body>
+</html>

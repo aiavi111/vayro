@@ -3391,3 +3391,56 @@ html.is-qv { scrollbar-gutter: stable; }
 
 /* ---- cart: small fixes after the final review ---- */
 .promo.has-code .promo__chip { font-size: max(11px, calc(13 * var(--bd))); }   /* the code stays >= 11 px (it was 10.5 at 1024 x 768) */
+
+/* ==========================================================================
+   REGISTER PAGE (register.html): a colour panel with the shoe on the left, the form on the right.
+   On phones the panel becomes a short strip on top.
+   ========================================================================== */
+body.reg { min-height: 100vh; }
+.reg__wrap { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
+.reg__art {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 40px;
+  background: linear-gradient(160deg, #f6d8de 0%, #ec9eb2 100%);
+}
+.reg__logo { position: absolute; top: 32px; left: 40px; }
+.reg__logo img { width: 140px; height: auto; }
+.reg__shoe { width: 110%; max-width: 760px; height: auto; transform: rotate(-8deg); filter: drop-shadow(0 30px 30px rgba(0,0,0,.18)); }
+.reg__tag {
+  position: absolute; bottom: 32px; left: 40px;
+  font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: 44px; letter-spacing: -.02em; text-transform: uppercase;
+}
+.reg__box { display: flex; flex-direction: column; justify-content: center; padding: 64px clamp(24px, 7vw, 110px); }
+.reg__back { font-size: 14px; color: rgba(0,0,0,.6); margin-bottom: 40px; }
+.reg__back:hover { color: #000; }
+.reg__title { font-family: "Inter Tight", sans-serif; font-weight: 800; font-size: clamp(34px, 4vw, 52px); line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
+.reg__lead { margin-top: 14px; color: rgba(0,0,0,.65); font-size: 16px; line-height: 1.5; max-width: 380px; }
+.reg__form { display: grid; gap: 18px; margin-top: 36px; max-width: 420px; }
+.reg__field { display: grid; gap: 8px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
+.reg__field small { text-transform: none; letter-spacing: 0; font-weight: 400; color: rgba(0,0,0,.5); }
+.reg__field input {
+  height: 50px; padding: 0 16px; border: 1px solid rgba(0,0,0,.25); border-radius: 999px;
+  background: #fff; font: 16px "Inter", sans-serif; color: #000;
+}
+.reg__field input:focus { outline: none; border-color: #000; }
+.reg__btn {
+  height: 52px; margin-top: 6px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #000; color: #fff; font-family: "Inter Tight", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: .06em;
+  transition: transform .15s ease, background .15s ease;
+}
+.reg__btn:hover { background: #222; }
+.reg__btn:active { transform: scale(.98); }
+.reg__msg { min-height: 22px; font-size: 14px; line-height: 1.5; }
+.reg__msg.is-ok { color: #1c7c3a; }
+.reg__msg.is-error { color: #c41e2e; }
+@media (max-width: 800px) {
+  .reg__wrap { grid-template-columns: 1fr; }
+  .reg__art { min-height: 240px; padding: 24px; }
+  .reg__logo { top: 20px; left: 24px; }
+  .reg__logo img { width: 110px; }
+  .reg__shoe { width: 90%; }
+  .reg__tag { display: none; }
+  .reg__box { padding: 32px 24px 48px; }
+  .reg__back { margin-bottom: 24px; }
+}
