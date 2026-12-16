@@ -1,0 +1,29 @@
+// Paste this into https://dbdiagram.io to see the VAYRO database
+
+Table users {
+  id integer [primary key, increment]
+  name text [not null]
+  email text [not null, unique]
+  password_hash text [not null]
+  created_at datetime
+}
+
+Table products {
+  id integer [primary key, increment]
+  name text [not null, unique]
+  price integer [not null]
+  sale_price integer
+  image text [not null]
+  description text
+}
+
+Table orders {
+  id integer [primary key, increment]
+  order_no text [not null]
+  user_id integer [ref: > users.id]
+  product_id integer [not null, ref: > products.id]
+  size integer [not null]
+  quantity integer [not null]
+  price integer [not null]
+  created_at datetime
+}
