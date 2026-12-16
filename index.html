@@ -42,7 +42,7 @@
 <link rel="preload" as="image" href="assets/shoes/rose.webp" type="image/webp">
 <noscript><style>.hero{height:auto!important}.hero__sticky{position:relative!important}.hero__next,.show{display:none!important}</style></noscript>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/mobile.css" media="(max-width: 900px), (max-aspect-ratio: 11/10), (max-height: 500px) and (orientation: landscape) and (max-width: 1000px)">
 </head>
 <body>
@@ -85,6 +85,7 @@
             <a href="#arrivals" data-tab="new">Models</a>
             <a href="#arrivals" data-tab="sale">Sale</a>
             <a href="#about">About</a>
+            <a href="register.html">Register</a>
           </nav>
           <form class="nav__search" role="search" onsubmit="return false">
             <input type="search" name="q" placeholder="Search" aria-label="Search" autocomplete="off" spellcheck="false">
@@ -490,6 +491,7 @@
           <li><a href="#size">Size guide</a></li>
           <li><a href="#faq">Good to know</a></li>
           <li><a href="#join">Newsletter</a></li>
+          <li><a href="register.html">Create an account</a></li>
         </ul>
       </nav>
       <div class="foot__col">
@@ -511,12 +513,7 @@
 </footer>
 
 
-<script src="js/hero.js" defer></script>
-<script src="js/showcase.js" defer></script>
-<script src="js/site.js" defer></script>
-<script src="js/cart.js" defer></script>
-<script src="js/topbar.js" defer></script>
-<script src="js/quickview.js" defer></script>
-<script src="js/size.js" defer></script>
+<!-- shop-api.js gets the products from the backend, then starts the other scripts -->
+<script src="js/shop-api.js" defer></script>
 </body>
 </html>

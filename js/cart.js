@@ -37,7 +37,7 @@
    Load order: after js/site.js (the nav's menu button exists: the bag button goes before it) and before
    js/quickview.js (which reads window.__bag when used, adds its own BUY NOW and owns the wishlist, window.__wish;
    it tells us about changes with the "vayro:wish" event).
-   Styles: the "THE CART" blocks of css/styles.css and css/mobile.css.
+   Styles: the "THE CART" blocks of css/style.css and css/mobile.css.
    Debug API: window.__bag = { get(), add(key, size[, qty]) (true when pairs went in; false for an unknown colourway or
               a size that already has 10 pairs), open(), close(), clear() (the code too), isOpen(), promo([code]),
               buyNow(key, size), mini: { isOpen(), close() } }; window.__checkout = { step(), mode(), totals(), order() }.
@@ -65,7 +65,7 @@
   var MINI_MS = 6000;                                                 // the mini-cart closes after this (paused on hover / focus)
   var UNDO_MS = 5000;                                                 // the Undo bar after Remove / Save for later
   var PHONE = '(max-width: 900px), (max-aspect-ratio: 11/10), (max-height: 500px) and (orientation: landscape) and (max-width: 1000px)';   // = css/mobile.css
-  var LAND = '(max-height: 500px) and (orientation: landscape) and (max-width: 1000px)';                // landscape phones (css/styles.css)
+  var LAND = '(max-height: 500px) and (orientation: landscape) and (max-width: 1000px)';                // landscape phones (css/style.css)
   var DEMO = 'Demo store: nothing is charged or sent.';             // one sentence for every money screen ...
   var DEMO_DONE = 'Demo store: nothing was charged or sent.';       // ... and the confirmation
   var METHODS = {
@@ -1532,6 +1532,7 @@
     t.addr = data();
     t.mode = co.mode;
     co.order = t;
+    if (window.shopApi) { window.shopApi.saveOrder(t); }            // js/shop-api.js: save the order in the database
     co.cur = 3;                                                      // first: the bag's re-render below is ignored by the checkout
     if (co.mode === 'bag') { items = []; promo = ''; changed(); }    // the order was placed: the bag and its code are used up
     else { co.buyPromo = ''; }                                       // buy now: the bag stays exactly as it was

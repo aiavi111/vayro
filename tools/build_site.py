@@ -15,10 +15,9 @@ def data_uri(p, mime): return f"data:{mime};base64,{b64(p)}"
 src = read("index.html")
 body = src[src.index("<body>") + len("<body>"): src.index("</body>")]
 SCRIPTS = ["js/hero.js", "js/showcase.js", "js/site.js", "js/cart.js", "js/topbar.js", "js/quickview.js", "js/size.js"]
-for f in SCRIPTS:
-    tag = f'<script src="{f}" defer></script>'
-    assert tag in body, tag
-    body = body.replace(tag, "")
+tag = '<script src="js/shop-api.js" defer></script>'   # the single file has no server: the site scripts are inlined below
+assert tag in body, tag
+body = body.replace(tag, "")
 
 # ---- images: hero = full size; grid = 640 (progressively upgraded to the full one by a tiny script)
 keys = ["rose", "noir", "sky", "volt", "sand", "racer", "steel", "blush"]
@@ -44,7 +43,7 @@ assert "assets/shoes" not in body, "unreplaced image reference"
 # ---- CSS: fonts inlined, mobile sheet kept behind its media query
 fonts = read("assets/fonts/fonts.css")
 fonts = re.sub(r'url\("([^"]+\.woff2)"\)', lambda m: f'url("{data_uri("assets/fonts/" + m.group(1), "font/woff2")}")', fonts)
-styles = read("css/styles.css")
+styles = read("css/style.css")
 mobile = read("css/mobile.css")
 _m = re.search(r'<link rel="stylesheet" href="css/mobile\.css" media="([^"]+)">', src)
 assert _m, "the <link> of css/mobile.css in index.html changed: update this pattern"
@@ -117,7 +116,7 @@ fragment = f"""<title>{TITLE}</title>
 # ---- zip of the modular site
 zp = P / "dist/vayro-site.zip"
 with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
-    for f in ["index.html", "README.md", "css/styles.css", "css/mobile.css"] + SCRIPTS:
+    for f in ["index.html", "README.md", "css/style.css", "css/mobile.css"] + SCRIPTS:
         z.write(P / f, f"vayro-site/{f}")
     for d in ["assets/fonts", "assets/logo", "assets/shoes"]:
         for f in sorted((P / d).rglob("*")):
