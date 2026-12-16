@@ -21,7 +21,7 @@
                 blocked). No counter in the nav (it reproduces the reference). The list is shown in the bag sheet of
                 js/cart.js, under "Saved for later" (Move to bag / Remove there); every change dispatches the
                 "vayro:wish" event on the document so the sheet can follow.
-   Styles: the "QUICK VIEW" blocks at the end of css/styles.css and css/mobile.css.
+   Styles: the "QUICK VIEW" blocks at the end of css/style.css and css/mobile.css.
    Debug API: window.__qv = { open(key | i), close(), isOpen(), get(), zoom(x, y) },
               window.__wish = { get(), has(k), set(k, on), toggle(k), clear() }.
    Classic script (no modules, no network): works from http:// and file://; does nothing without the product grid.

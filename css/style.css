@@ -974,8 +974,8 @@ html { scroll-behavior: smooth; }
      · the grid heading "NEW ARRIVALS/SALE" as two tabs, the SALE state of the grid
      · the search filter of the grid (dimmed cards, the status line next to the heading)
      · the phone menu (button + sheet) is switched off here
-   Nothing in this file is visible at rest: without interaction the page is pixel-identical to css/styles.css alone.
-   Sizes in design px through --d (1440 grid), like css/styles.css.
+   Nothing in this file is visible at rest: without interaction the page is pixel-identical to css/style.css alone.
+   Sizes in design px through --d (1440 grid), like css/style.css.
    ========================================================================== */
 
 html { scroll-behavior: smooth; }
@@ -997,7 +997,7 @@ html { scroll-behavior: smooth; }
 /* ---- the heading as tabs ---------------------------------------------------------------------------------------
    js/site.js rebuilds the heading's text as  span.arrivals__tabs[role=tablist] > span[role=tab] "/" span[role=tab].
    Plain inline spans: the text is shaped as one run, exactly like the static heading. The selected tab is black, the
-   other one keeps the grey of css/styles.css (.arrivals__title span), the slash stays black. */
+   other one keeps the grey of css/style.css (.arrivals__title span), the slash stays black. */
 .arrivals__title .arrivals__tabs,
 .arrivals__title .arrivals__slash { color: inherit; }
 .arrivals__tab {

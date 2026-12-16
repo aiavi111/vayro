@@ -4,7 +4,7 @@
    One <li class="show__slide"> per colourway (same order as the hero). Each slide gets a role:
      c  = the selected sneaker (centre, sharp)      l / r   = the neighbours (small, out of focus)
      fl / fr = parked off to the left / right (invisible)
-   Roles are plain attributes; the movement itself is CSS transitions on transform and opacity (css/styles.css,
+   Roles are plain attributes; the movement itself is CSS transitions on transform and opacity (css/style.css,
    search "V-01 SHOWCASE"), so the browser's compositor runs it. This file only decides who gets which role, and
    builds the small parts that derive from the slides: colour discs, the big name, the dots / thumbnails.
 

@@ -1,6 +1,6 @@
 /* ==========================================================================
    VAYRO — phone / portrait layout.
-   Loaded only when (max-width: 900px), (max-aspect-ratio: 11/10); overrides css/styles.css.
+   Loaded only when (max-width: 900px), (max-aspect-ratio: 11/10); overrides css/style.css.
 
    --m is ONE phone design px. The hero is composed on a 390 x 720 design grid:
      - width : min(100vw / 390, ...)  -> the composition is a centred column of 390 m
@@ -93,7 +93,7 @@ html::-webkit-scrollbar { display: none; }
   height: calc(190.7 * var(--m));
 }
 /* the circle (.hero__next, .hero__disc, .hero__peek, .hero__chip, .hero__thumb marker) is laid out by the variables above
-   and the shared rules in styles.css; only the tap target is topped up here */
+   and the shared rules in style.css; only the tap target is topped up here */
 .hero__next::after {                             /* keep the hit area >= 44 px on very small screens */
   width: max(100%, var(--cw), 44px);
   height: max(100%, var(--sh), 44px);
@@ -772,7 +772,7 @@ html.is-menu, html.is-menu body { overflow: hidden; }      /* the page behind do
 .show__ship { margin-top: 0; padding: 0 calc(20 * var(--u)); font-size: max(13px, calc(13 * var(--u))); line-height: 1.45; }
 
 /* ==========================================================================
-   THE CART on phones (js/cart.js; desktop: the block of the same name in css/styles.css).
+   THE CART on phones (js/cart.js; desktop: the block of the same name in css/style.css).
    · nav: logo · search pill (moved 48 m to the left) · bag button · menu button, all 40 m circles with >= 44 px
      targets. The bag button keeps its icon; with pairs in the bag a black count badge sits on its top-right edge.
      Once the nav has scrolled away the same icon button floats at the top right (.bagfab, where the menu button was).
@@ -963,14 +963,14 @@ html.is-menu, html.is-menu body { overflow: hidden; }      /* the page behind do
 
 
 /* ==========================================================================
-   MOTION on phones (js/site.js "motion", styles: the MOTION block of css/styles.css): shorter travel on the small
+   MOTION on phones (js/site.js "motion", styles: the MOTION block of css/style.css): shorter travel on the small
    grid; the hover rules are desktop-only.
    ========================================================================== */
 html.js-rv .rv { --rv-y: calc(18 * var(--mv)); --rv-x: calc(56 * var(--mv)); }
 
 
 /* ==========================================================================
-   QUICK VIEW + WISHLIST on phones (js/quickview.js; desktop: the block of the same name at the end of css/styles.css).
+   QUICK VIEW + WISHLIST on phones (js/quickview.js; desktop: the block of the same name at the end of css/style.css).
    · cards: heart top-left, VIEW left of "+ BAG", always visible, the "+ BAG" sizes; 44 px targets that do not overlap
      (the heart's reaches from the tile's edge, VIEW's only grows in height).
    · the quick view: a full-screen sheet that slides up; the bar (the nav's height, like the bag's head), the sneaker
@@ -1098,7 +1098,7 @@ html.js-rv .rv { --rv-y: calc(18 * var(--mv)); --rv-x: calc(56 * var(--mv)); }
 
 
 /* ==========================================================================
-   CHECKOUT (DEMO) on phones (js/cart.js; desktop: the block of the same name in css/styles.css).
+   CHECKOUT (DEMO) on phones (js/cart.js; desktop: the block of the same name in css/style.css).
    The sheet is full screen: one column (the desktop's order summary column is left out: the Review step and the
    confirmation list everything). --bd is --mv; the head keeps the nav's --m. Fields 48 px tall with 16 px text.
    ========================================================================== */
@@ -1147,7 +1147,7 @@ html.js-rv .rv { --rv-y: calc(18 * var(--mv)); --rv-x: calc(56 * var(--mv)); }
 
 
 /* ==========================================================================
-   SIZE GUIDE on phones (#size, branch "sizeperf"; desktop: the block of the same name in css/styles.css). Unit --mv.
+   SIZE GUIDE on phones (#size, branch "sizeperf"; desktop: the block of the same name in css/style.css). Unit --mv.
    One column: the line, the helper (a full-width field, 48 px tall, 16 px text so iOS does not zoom), then the table.
    The table keeps its natural width and scrolls sideways inside its own box, which runs to the right edge of the
    screen (the cut column says "more this way"); the EU column stays put (sticky) on the page colour.

@@ -630,7 +630,7 @@
 /* ==========================================================================
    VAYRO — motion: reveal on first scroll into view, the giant words' scroll drift, and the two hover details that
    need a hand from script (the hero circle's scale, the nav underline mirrored onto the nav's clones in .nav-over).
-   Styles: the MOTION block at the end of css/styles.css (phones: css/mobile.css).
+   Styles: the MOTION block at the end of css/style.css (phones: css/mobile.css).
    Everything is visible at rest without this code: the hidden state exists only under html.js-rv, set here when
    IntersectionObserver is available and prefers-reduced-motion is off (a later switch to reduced motion shows
    everything at once). Transform + opacity only; reads batched before writes; passive listeners; will-change only
