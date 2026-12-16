@@ -1,66 +1,158 @@
-# VAYRO — V-01 sneaker store
+# VAYRO — my online sneaker shop
 
-**Live:** https://aiavi111.github.io/vayro/
+**Live site:** https://vayro-two.vercel.app/
+**Code:** https://github.com/aiavi111/vayro
 
-A one-page store for the VAYRO V-01 sneaker in eight colourways. Plain HTML, CSS and JavaScript: no framework, no build step, no CDN, no network requests. It works from a web server and straight from `file://`.
+---
 
-## Run it
+## 1. My shop
 
-```bash
-python3 -m http.server 8765
-```
+VAYRO is my online shop for one sneaker, the **VAYRO V-01**, in **8 colourways**:
 
-Then open http://127.0.0.1:8765/. Double-clicking `index.html` works too.
+| # | Colourway | Price | Sale price |
+|---|---|---|---|
+| 1 | Rose  | $139 | — |
+| 2 | Noir  | $139 | $111 |
+| 3 | Sky   | $149 | — |
+| 4 | Volt  | $149 | $119 |
+| 5 | Racer | $159 | $127 |
+| 6 | Sand  | $159 | — |
+| 7 | Steel | $169 | $135 |
+| 8 | Blush | $169 | — |
 
-## What is on the page
+On the page you can change the colour of the big sneaker, look at all the products in the **New arrivals / Sale** grid,
+search, open a quick view, pick your size, put pairs in the bag and go through a demo checkout.
+You can also **create an account** on `register.html`.
 
-- **Hero.** Click the circle in the bottom-right corner (it shows the next colourway) and the sneaker swaps with a short animation. Scrolling just scrolls.
-- **Top bar.** Once the hero has scrolled away, a slim bar with the logo, the sections, search and the bag icon takes over. It slides away while the page scrolls down and comes back on any scroll up.
-- **New arrivals / Sale.** A grid of the eight colourways with a sale tab, live search, a quick view, a wishlist heart and "+ BAG" on every card.
-- **The V-01 carousel.** The selected colourway with its neighbours, colour dots (thumbnails on phones), swipe and keyboard control, sizes, BUY NOW and ADD TO CART.
-- **Technology, About, Size guide, FAQ and newsletter** sections, plus the footer.
-- **Demo shop.** A full bag (sizes, quantities, save for later, undo, "You may also like"), promo codes, free-delivery progress, BUY NOW for a single pair, and a three-step checkout that ends with a demo order number. Nothing is charged and nothing is sent.
-- **Phones.** A separate layout with a menu, bottom sheets and 44 px touch targets.
+**My extra feature: the size finder.** In the *Size guide* section you type the length of your foot in cm
+and the page tells you your EU size (`js/size.js`).
 
-Demo promo codes: `MOVEDIFFERENT` (10 % off) and `V01FRIENDS` ($20 off orders over $100).
+### Files
 
-## Files
-
-| path | what |
+| File | What it does |
 |---|---|
-| `index.html` | markup and all copy: hero text, product names, prices |
-| `css/styles.css` | desktop layout, on a 1440 px design grid |
-| `css/mobile.css` | phone, portrait and landscape-phone layout |
-| `js/hero.js` | the hero's click-to-swap animation (Web Animations API) |
-| `js/showcase.js` | the colourway carousel |
-| `js/site.js` | grid tabs, search, phone menu, FAQ, newsletter, product panel, reveal motion |
-| `js/cart.js` | the bag, "Added to bag" panel, promo codes, BUY NOW, checkout |
-| `js/topbar.js` | the sticky top bar that hides on scroll down |
-| `js/quickview.js` | quick view and wishlist |
-| `js/size.js` | the size guide's foot-length helper |
-| `assets/shoes/` | the sneaker images (full size, 640 px grid copies, blurred copies for the carousel) |
-| `assets/logo/` | logo, mark and favicon |
-| `assets/fonts/` | Inter, Inter Tight and Montserrat, self-hosted, with their OFL licences |
-| `tools/build_site.py` | optional: builds a single self-contained HTML file into `dist/` |
+| `index.html` | the shop page |
+| `register.html` | the sign-up form |
+| `css/style.css` | my design (desktop), `css/mobile.css` is for phones |
+| `js/shop-api.js` | the link to the backend: gets the products, sends registrations and orders |
+| `js/cart.js`, `js/site.js`, ... | the bag, checkout, search, carousel and other parts of the page |
+| `server.py` | the backend (Python) |
+| `database.sql` | the 3 tables and my 8 products |
+| `queries.sql` | my 4 SQL queries |
+| `images/diagram.png`, `images/database.png` | my diagrams |
 
-## Single-file build
+### How to run it
 
 ```bash
-python3 tools/build_site.py
+python3 server.py
 ```
 
-This writes `dist/vayro-site.html` (everything inlined) and `dist/vayro-site.zip`. Pillow is optional: with it, the hero images are re-encoded a little smaller.
+Then open http://127.0.0.1:8000. The first time, `server.py` creates `shop.db` from `database.sql`.
+No libraries need to be installed: only Python.
 
-## Common edits
+---
 
-- **Names, prices, copy.** `index.html`. A sale price lives in the card's `data-sale`.
-- **Promo codes, free-delivery threshold, shipping prices.** The constants at the top of `js/cart.js`.
-- **Hero swap speed.** `DUR` at the top of `js/hero.js`.
-- **Top bar hide sensitivity.** `DOWN` and `UP` (pixels of steady scrolling) in `js/topbar.js`.
-- The desktop grid is laid out for exactly eight products (`.card--r1c1` … `.card--r2c4` in `css/styles.css`).
+## 2. How it works: Frontend → Backend → Database
 
-## Notes
+![Frontend, backend and database](images/diagram.png)
 
-- The cart keeps its state in `localStorage` (`vayro.bag.v1`). When storage is blocked it works in memory for the visit.
-- Tested in Chrome on desktop and in phone emulation. Not yet tested on real Safari, Firefox or a real phone.
-- Test hooks are left in for QA: `window.__bag`, `window.__checkout`, `window.__topbar`, `window.__hero`, `window.__show`, `window.__site`.
+The **frontend** (the pages in the browser) asks the **backend** (`server.py`) for data with `fetch()`, for example `GET /api/products`.
+The backend gets the data from the **database** (`shop.db`) with SQL and sends it back as JSON, so the prices on my page come from the database.
+
+| Frontend asks | Backend does | Database |
+|---|---|---|
+| `GET /api/products` (when the page opens) | `SELECT * FROM products` | gives the 8 products |
+| `POST /api/register` (Create account button) | `INSERT INTO users ...` | saves a new user |
+| `POST /api/orders` (Place order button) | `INSERT INTO orders ...` | saves the order |
+
+---
+
+## 3. Database
+
+![VAYRO database](images/database.png)
+
+The tables are in `database.sql`. The same schema for dbdiagram.io is in `docs/database.dbml` (paste it on the site to see the picture).
+
+- **products**: my 8 sneakers (name, price, sale price, picture, description)
+- **users**: people who registered (name, e-mail, password hash)
+- **orders**: what was bought: which user, which sneaker, size, quantity, price
+
+**Why do I need 3 tables and not 1?**
+Every table keeps one kind of thing. A product is written only once in `products`. If 100 people buy Noir,
+I don't copy the name and price 100 times: every order just keeps `product_id = 2`.
+
+**What is a primary key in my database?**
+It is the `id` column in every table. It is a unique number for every row, for example the Rose sneaker is `products.id = 1`,
+so two rows can never be mixed up, even if two users have the same name.
+
+**How are my tables linked?**
+`orders` has two foreign keys: `orders.user_id → users.id` and `orders.product_id → products.id`.
+It is one-to-many: one user can make many orders, and one sneaker can be in many orders.
+
+---
+
+## 4. SQL
+
+These are my 4 queries (also in `queries.sql`). I tested them on `shop.db`.
+
+**1. All my sneakers, from the most expensive to the cheapest**
+```sql
+SELECT name, price FROM products ORDER BY price DESC;
+```
+
+**2. Only the sneakers on sale, and how much you save**
+```sql
+SELECT name, price, sale_price, price - sale_price AS you_save
+FROM products
+WHERE sale_price IS NOT NULL;
+```
+Result: Noir saves $28, Volt $30, Racer $32, Steel $34.
+
+**3. Put the Sky colourway on sale for $129**
+```sql
+UPDATE products SET sale_price = 129 WHERE name = 'Sky';
+```
+After this, reload the page: Sky shows $129 in the Sale tab, because the page gets the prices from the database.
+
+**4. Every order with the customer and the sneaker (JOIN)**
+```sql
+SELECT orders.order_no, users.name AS customer, products.name AS sneaker,
+       orders.size, orders.quantity, orders.price * orders.quantity AS total
+FROM orders
+JOIN users    ON orders.user_id    = users.id
+JOIN products ON orders.product_id = products.id;
+```
+
+---
+
+## 5. In my words
+
+**1. What is the frontend in my project?**
+It is everything the customer sees and clicks in the browser: `index.html`, `register.html`, my CSS and the JavaScript.
+For example, the colour change of the big sneaker and the bag are frontend.
+
+**2. What is the backend in my project?**
+It is `server.py`. It runs on the computer, not in the browser. It sends the website files and answers the requests
+`/api/products`, `/api/register` and `/api/orders`. The customer never sees it.
+
+**3. Why does my shop need a database?**
+Without a database the products are only written in the HTML, and new users and orders are lost when you close the page.
+The database keeps them. If I change a price in the database, the price on the site changes too, without editing the HTML.
+
+**4. What happens when I click "Create account"?**
+`register.html` checks the form. Then `shop-api.js` sends the name, e-mail and password to `POST /api/register`.
+`server.py` makes a hash of the password and runs `INSERT INTO users`. If the e-mail is already in the table, it answers
+"This e-mail is already registered", because `email` is `UNIQUE`.
+
+**5. What was the hardest part, and what did I learn?**
+The hardest part was to connect the page to the server: the page must get the prices first and start the other scripts after that.
+I learned how the frontend, the backend and the database talk to each other with requests, JSON and SQL.
+
+---
+
+### Bonus
+
+- The server runs, and the products come from the database (`python3 server.py`, then change a price in `shop.db`).
+- Registration works and saves users in the `users` table.
+- Orders from the checkout are saved in the `orders` table.
+- My extra feature: the size finder in the Size guide (`js/size.js`).
