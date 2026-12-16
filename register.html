@@ -72,8 +72,9 @@
     shopApi.register(name, email, password)
       .then(function (u) {
         msg.className = 'reg__msg is-ok';
-        msg.textContent = 'Welcome, ' + u.name + '! Your account is saved in the database.';
+        msg.textContent = 'Welcome, ' + u.name + '! Your account is saved. Taking you to the shop…';
         form.reset();
+        setTimeout(function () { window.location.href = 'index.html'; }, 1200);   // back to the shop
       })
       .catch(function (err) {
         msg.className = 'reg__msg is-error';

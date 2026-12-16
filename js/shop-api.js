@@ -67,6 +67,11 @@
   }
 
   if (document.getElementById('hero')) {     // only on the shop page (index.html), not on register.html
+    // a registered user sees their name in the menu instead of "Register"
+    var me = currentUser();
+    var regLink = document.querySelector('.nav__links a[href="register.html"]');
+    if (me && regLink) { regLink.textContent = 'Hi, ' + me.name.split(' ')[0]; }
+
     loadProducts()
       .then(showProducts)
       .catch(function () { console.log('VAYRO: no server, using the products from index.html'); })
