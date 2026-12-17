@@ -32,7 +32,8 @@
     ['Sale', '#arrivals', 'sale'],
     ['Inside V-01', '#tech'],
     ['About', '#about'],
-    ['Good to know', '#faq']
+    ['Good to know', '#faq'],
+    ['Register', 'register.html']
   ];
   // search: other words people use for a colourway (its name and the words of its card are matched anyway)
   var SYNONYMS = {

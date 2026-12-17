@@ -1,39 +1,38 @@
 -- VAYRO shop database (SQLite)
--- 3 tables: products, users, orders.
 -- server.py runs this file once, when shop.db does not exist yet.
 
--- 1. PRODUCTS: the 8 colourways of the VAYRO V-01 sneaker
+-- Table 1: my products (sneakers)
 CREATE TABLE products (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,  -- primary key: a unique number for every product
-    name        TEXT    NOT NULL UNIQUE,            -- colourway name, for example "Rose"
-    price       INTEGER NOT NULL,                   -- full price in dollars
-    sale_price  INTEGER,                            -- sale price in dollars, NULL = not on sale
-    image       TEXT    NOT NULL,                   -- picture file in assets/shoes/
-    description TEXT
+    id          INTEGER PRIMARY KEY,   -- unique number of the product
+    name        TEXT NOT NULL UNIQUE,  -- colourway, e.g. "Rose"
+    price       INTEGER NOT NULL,      -- price in dollars
+    sale_price  INTEGER,               -- sale price, empty (NULL) = no sale
+    image       TEXT NOT NULL,         -- picture file
+    description TEXT                   -- short text about the colour
 );
 
--- 2. USERS: people who registered on register.html
+-- Table 2: users who registered
 CREATE TABLE users (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    id            INTEGER PRIMARY KEY,   -- unique number of the user
     name          TEXT NOT NULL,
-    email         TEXT NOT NULL UNIQUE,             -- one account per e-mail
-    password_hash TEXT NOT NULL,                    -- we never keep the real password
-    created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    email         TEXT NOT NULL UNIQUE,  -- one account per e-mail
+    password_hash TEXT NOT NULL          -- the password is saved as a hash, never as plain text
 );
 
--- 3. ORDERS: one row = one product in one order
+-- Table 3: orders (one row = one sneaker in an order)
 CREATE TABLE orders (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    order_no   TEXT    NOT NULL,                    -- the number the customer sees, for example VY-7K2QXA
-    user_id    INTEGER REFERENCES users(id),         -- foreign key -> users.id (NULL = guest)
-    product_id INTEGER NOT NULL REFERENCES products(id), -- foreign key -> products.id
-    size       INTEGER NOT NULL,                    -- EU size 40..46
-    quantity   INTEGER NOT NULL DEFAULT 1,
-    price      INTEGER NOT NULL,                    -- price of one pair at the moment of the order
-    created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id         INTEGER PRIMARY KEY,   -- unique number of the row
+    order_no   TEXT NOT NULL,         -- order number the customer sees, e.g. VY-7K2QXA
+    user_id    INTEGER,               -- who bought it (empty = guest)
+    product_id INTEGER NOT NULL,      -- which sneaker
+    size       INTEGER NOT NULL,      -- EU size 40-46
+    quantity   INTEGER NOT NULL,      -- how many pairs
+    price      INTEGER NOT NULL,      -- price of one pair when it was bought
+    FOREIGN KEY (user_id)    REFERENCES users(id),     -- link: orders -> users
+    FOREIGN KEY (product_id) REFERENCES products(id)   -- link: orders -> products
 );
 
--- My products
+-- My 8 products
 INSERT INTO products (name, price, sale_price, image, description) VALUES
 ('Rose',  139, NULL, 'assets/shoes/rose.webp',  'Dusty rose shell, tonal mesh, clear air. The launch colour.'),
 ('Noir',  139, 111,  'assets/shoes/noir.webp',  'Matte black shell, tonal mesh, smoked air units.'),

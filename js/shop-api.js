@@ -22,20 +22,26 @@
 
   /* ---------- 1. GET the products from the backend ---------- */
   function loadProducts() {
-    return fetch('/api/products')
+    var slow = new Promise(function (resolve, reject) {          // do not wait more than 3 seconds
+      setTimeout(function () { reject(new Error('Too slow')); }, 3000);
+    });
+    var ask = fetch('/api/products')
       .then(function (res) {
         if (!res.ok) { throw new Error('No server'); }
         return res.json();
       });
+    return Promise.race([ask, slow]);
   }
 
   /* ---------- 2. put every product on the page ---------- */
   function showProducts(products) {
+    if (!Array.isArray(products)) { throw new Error('Wrong answer'); }
     products.forEach(function (p) {
       // the card in the NEW ARRIVALS / SALE grid
       var card = document.querySelector('.card[data-name="' + p.name + '"]');
-      if (card) {
-        card.querySelector('.card__price').textContent = '$' + p.price;
+      var priceEl = card && card.querySelector('.card__price');
+      if (priceEl) {
+        priceEl.textContent = '$' + p.price;
         if (p.sale_price) { card.setAttribute('data-sale', '$' + p.sale_price); }
         else { card.removeAttribute('data-sale'); }
       }
@@ -50,6 +56,17 @@
     console.log('VAYRO: ' + products.length + ' products loaded from the database');
   }
 
+  /* ---------- a registered user sees "Hi, name" in the menus instead of "Register" ---------- */
+  function showUser() {
+    var me = currentUser();
+    if (!me) { return; }
+    var links = document.querySelectorAll('a[href="register.html"]');
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].closest('.foot')) { continue; }   // the footer keeps "Create an account"
+      links[i].textContent = 'Hi, ' + me.name.split(' ')[0];
+    }
+  }
+
   /* ---------- 3. start the rest of the site ---------- */
   function startSite() {
     var left = SITE_SCRIPTS.length;
@@ -59,6 +76,7 @@
       s.async = false;                       // keep the order: hero.js first, size.js last
       s.onload = s.onerror = function () {
         left--;
+        if (left === 0) { showUser(); }      // the phone menu is built by js/site.js: rename its link too
         // some scripts wait for the "load" event; if the page has already loaded, send it again for them
         if (left === 0 && document.readyState === 'complete') { window.dispatchEvent(new Event('load')); }
       };
@@ -67,10 +85,7 @@
   }
 
   if (document.getElementById('hero')) {     // only on the shop page (index.html), not on register.html
-    // a registered user sees their name in the menu instead of "Register"
-    var me = currentUser();
-    var regLink = document.querySelector('.nav__links a[href="register.html"]');
-    if (me && regLink) { regLink.textContent = 'Hi, ' + me.name.split(' ')[0]; }
+    showUser();
 
     loadProducts()
       .then(showProducts)
@@ -100,7 +115,8 @@
   function register(name, email, password) {
     return postJSON('/api/register', { name: name, email: email, password: password })
       .then(function (user) {
-        localStorage.setItem(USER_KEY, JSON.stringify({ name: user.name, email: user.email }));
+        try { localStorage.setItem(USER_KEY, JSON.stringify({ name: user.name, email: user.email })); }
+        catch (e) { /* private mode: the account is saved, the browser just will not remember it */ }
         return user;
       });
   }
@@ -108,6 +124,7 @@
   /* ---------- POST /api/orders ---------- */
   // order = the totals object of js/cart.js: { no, addr: { email, ... }, lines: [{ k, size, qty }] }
   function saveOrder(order) {
+    if (!order || !Array.isArray(order.lines)) { return Promise.resolve(); }   // never break the checkout
     var user = currentUser();
     var data = {
       order_no: order.no,
@@ -119,9 +136,16 @@
       .catch(function () { console.log('VAYRO: no server, the order was not saved'); });
   }
 
+  /* ---------- the signed-in user (kept in localStorage) ---------- */
   function currentUser() {
-    try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch (e) { return null; }
+    try {
+      var u = JSON.parse(localStorage.getItem(USER_KEY));
+      return u && typeof u.name === 'string' && typeof u.email === 'string' ? u : null;
+    } catch (e) { return null; }
+  }
+  function logout() {
+    try { localStorage.removeItem(USER_KEY); } catch (e) { /* nothing to remove */ }
   }
 
-  window.shopApi = { register: register, saveOrder: saveOrder, currentUser: currentUser };
+  window.shopApi = { register: register, saveOrder: saveOrder, currentUser: currentUser, logout: logout };
 })();

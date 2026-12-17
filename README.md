@@ -48,6 +48,7 @@ python3 server.py
 ```
 
 Then open http://127.0.0.1:8000. The first time, `server.py` creates `shop.db` from `database.sql`.
+If you change `database.sql`, delete `shop.db` and start the server again to make a new database.
 No libraries need to be installed: only Python.
 
 ---

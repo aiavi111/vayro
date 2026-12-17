@@ -51,17 +51,28 @@
   var form = document.getElementById('reg-form');
   var msg = document.getElementById('reg-msg');
 
+  // already registered: say who is signed in and offer to log out
   var user = shopApi.currentUser();
-  if (user) { msg.textContent = 'You are signed in as ' + user.email + '.'; }
+  if (user) {
+    msg.innerHTML = 'You are signed in as <b></b>. <button type="button" class="reg__out">Log out</button>';
+    msg.querySelector('b').textContent = user.email;
+    msg.querySelector('.reg__out').addEventListener('click', function () {
+      shopApi.logout();
+      msg.textContent = 'You are logged out.';
+    });
+  }
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();                       // do not reload the page
-    var name = form.name.value.trim();
-    var email = form.email.value.trim();
-    var password = form.password.value;
+    var button = form.querySelector('.reg__btn');
+    if (button.disabled) { return; }              // already sending: ignore a double click
+    var name = form.querySelector('[name=name]').value.trim();
+    var email = form.querySelector('[name=email]').value.trim();
+    var password = form.querySelector('[name=password]').value;
 
-    // check the form in the browser first
-    if (!name || email.indexOf('@') < 1 || password.length < 6) {
+    // check the form in the browser first (the server checks it again)
+    var at = email.indexOf('@');
+    if (!name || at < 1 || email.indexOf('.', at) < 0 || password.length < 6) {
       msg.className = 'reg__msg is-error';
       msg.textContent = 'Please fill in your name, a real e-mail and a password of 6+ characters.';
       return;
@@ -69,6 +80,7 @@
 
     msg.className = 'reg__msg';
     msg.textContent = 'Sending…';
+    button.disabled = true;
     shopApi.register(name, email, password)
       .then(function (u) {
         msg.className = 'reg__msg is-ok';
@@ -79,6 +91,7 @@
       .catch(function (err) {
         msg.className = 'reg__msg is-error';
         msg.textContent = err.message;          // for example "This e-mail is already registered."
+        button.disabled = false;
       });
   });
 </script>

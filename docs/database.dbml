@@ -5,7 +5,6 @@ Table users {
   name text [not null]
   email text [not null, unique]
   password_hash text [not null]
-  created_at datetime
 }
 
 Table products {
@@ -25,5 +24,4 @@ Table orders {
   size integer [not null]
   quantity integer [not null]
   price integer [not null]
-  created_at datetime
 }
