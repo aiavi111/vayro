@@ -39,7 +39,7 @@ and the page tells you your EU size (`js/size.js`).
 | `server.py` | the backend (Python) |
 | `database.sql` | the 3 tables and my 8 products |
 | `queries.sql` | my 4 SQL queries |
-| `images/diagram.png`, `images/database.png` | my diagrams |
+| `images/diagram.png`, `images/database.png` | my diagrams (made on excalidraw.com and dbdiagram.io) |
 
 ### How to run it
 
