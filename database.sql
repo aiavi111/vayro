@@ -34,11 +34,11 @@ CREATE TABLE orders (
 
 -- My 8 products
 INSERT INTO products (name, price, sale_price, image, description) VALUES
-('Rose',  139, NULL, 'assets/shoes/rose.webp',  'Dusty rose shell, tonal mesh, clear air. The launch colour.'),
-('Noir',  139, 111,  'assets/shoes/noir.webp',  'Matte black shell, tonal mesh, smoked air units.'),
-('Sky',   149, NULL, 'assets/shoes/sky.webp',   'Powder-blue shell, white mesh, clear air. Light on the eye.'),
-('Volt',  149, 119,  'assets/shoes/volt.webp',  'Lime shell on white mesh, clear air. Built to be seen.'),
-('Racer', 159, 127,  'assets/shoes/racer.webp', 'Deep red shell, black mesh, smoked air. The track colour.'),
-('Sand',  159, NULL, 'assets/shoes/sand.webp',  'Sand shell on oat mesh, amber-tinted air. Goes with everything.'),
-('Steel', 169, 135,  'assets/shoes/steel.webp', 'Steel-grey shell, silver mesh, clear air. The quiet one.'),
-('Blush', 169, NULL, 'assets/shoes/blush.webp', 'Blush shell on rose mesh, tinted air. Warmer than Rose.');
+('Rose',  129, NULL, 'assets/shoes/rose.webp',  'Dusty rose shell, tonal mesh, clear air. The launch colour.'),
+('Noir',  129, 103,  'assets/shoes/noir.webp',  'Matte black shell, tonal mesh, smoked air units.'),
+('Sky',   139, NULL, 'assets/shoes/sky.webp',   'Powder-blue shell, white mesh, clear air. Light on the eye.'),
+('Volt',  139, 111,  'assets/shoes/volt.webp',  'Lime shell on white mesh, clear air. Built to be seen.'),
+('Racer', 149, 119,  'assets/shoes/racer.webp', 'Deep red shell, black mesh, smoked air. The track colour.'),
+('Sand',  149, NULL, 'assets/shoes/sand.webp',  'Sand shell on oat mesh, amber-tinted air. Goes with everything.'),
+('Steel', 159, 127,  'assets/shoes/steel.webp', 'Steel-grey shell, silver mesh, clear air. The quiet one.'),
+('Blush', 159, NULL, 'assets/shoes/blush.webp', 'Blush shell on rose mesh, tinted air. Warmer than Rose.');

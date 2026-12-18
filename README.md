@@ -11,14 +11,14 @@ VAYRO is my online shop for one sneaker, the **VAYRO V-01**, in **8 colourways**
 
 | # | Colourway | Price | Sale price |
 |---|---|---|---|
-| 1 | Rose  | $139 | — |
-| 2 | Noir  | $139 | $111 |
-| 3 | Sky   | $149 | — |
-| 4 | Volt  | $149 | $119 |
-| 5 | Racer | $159 | $127 |
-| 6 | Sand  | $159 | — |
-| 7 | Steel | $169 | $135 |
-| 8 | Blush | $169 | — |
+| 1 | Rose  | $129 | — |
+| 2 | Noir  | $129 | $103 |
+| 3 | Sky   | $139 | — |
+| 4 | Volt  | $139 | $111 |
+| 5 | Racer | $149 | $119 |
+| 6 | Sand  | $149 | — |
+| 7 | Steel | $159 | $127 |
+| 8 | Blush | $159 | — |
 
 On the page you can change the colour of the big sneaker, look at all the products in the **New arrivals / Sale** grid,
 search, open a quick view, pick your size, put pairs in the bag and go through a demo checkout.
